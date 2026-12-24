@@ -1,0 +1,8 @@
+{
+  "name": "repo-to-game",
+  "description": "Learn a codebase by playing it",
+  "owner": {"name": "MD Anwar Nabil Araf"},
+  "plugins": [
+    {"name": "repo-to-game", "source": "./", "description": "Turn a Python repo into a platform game where the code is the level"}
+  ]
+}
