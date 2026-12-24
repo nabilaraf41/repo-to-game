@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>repo-to-game</title>
+<style>
+:root { --bg:#10131c; --panel:#191e2b; --line:#2c3447; --ink:#e8ecf5; --dim:#8e99b0; --gold:#ffcf4a; --red:#ff6470; --green:#58d68d; --blue:#6cb6ff; }
+* { box-sizing:border-box; }
+html, body { margin:0; height:100%; overflow:hidden; background:var(--bg); color:var(--ink); font:16px/1.5 ui-monospace, "Cascadia Code", Consolas, Menlo, monospace; }
+canvas { display:block; position:fixed; inset:0; touch-action:none; }
+button { font:inherit; color:inherit; background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:12px 16px; cursor:pointer; text-align:left; }
+button:hover:not(:disabled), button:focus-visible { border-color:var(--gold); outline:none; }
+button:disabled { opacity:.45; cursor:default; }
+#hud { position:fixed; inset:0 0 auto; display:flex; gap:18px; align-items:center; padding:10px 16px; background:linear-gradient(#10131cf2,#10131c00); pointer-events:none; }
+#hud button { pointer-events:auto; padding:4px 12px; }
+#hud .where { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--dim); }
+#hearts { color:var(--red); letter-spacing:3px; } #stars { color:var(--gold); }
+.screen { position:fixed; inset:0; display:flex; align-items:safe center; justify-content:center; padding:20px; background:#0a0c12cc; overflow:auto; }
+.card { width:min(680px,100%); background:var(--bg); border:1px solid var(--line); border-radius:16px; padding:26px; }
+.card h1, .card h2 { margin:0 0 6px; line-height:1.25; overflow-wrap:anywhere; } .card h2 { font-size:20px; white-space:pre-line; }
+.card p { margin:0 0 16px; color:var(--dim); }
+.card pre { background:var(--panel); border-radius:10px; padding:14px; overflow:auto; margin:12px 0; font-size:14px; }
+.list { display:grid; gap:10px; margin-top:14px; } .list button { width:100%; overflow-wrap:anywhere; }
+.level { display:flex; justify-content:space-between; gap:12px; } .level span:last-child { color:var(--gold); white-space:nowrap; }
+.right { border-color:var(--green)!important; opacity:1!important; } .wrong { border-color:var(--red)!important; }
+.note { min-height:24px; margin-top:14px; color:var(--dim); }
+.keys { font-size:14px; } kbd { background:var(--panel); border:1px solid var(--line); border-radius:5px; padding:1px 7px; color:var(--ink); }
+#pad { position:fixed; inset:auto 0 0; display:none; justify-content:space-between; padding:16px 16px calc(16px + env(safe-area-inset-bottom)); pointer-events:none; }
+#pad button { pointer-events:auto; width:68px; height:68px; text-align:center; font-size:24px; background:#191e2bcc; touch-action:none; user-select:none; -webkit-user-select:none; }
+#pad div { display:flex; gap:12px; }
+@media (pointer:coarse) { #pad { display:flex; } }
+[hidden] { display:none!important; }
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="Game"></canvas>
+<div id="hud" hidden>
+  <span id="hearts"></span><span id="stars"></span><span class="where" id="where"></span>
+  <button id="sound" aria-label="Sound">sound</button><button id="menu">menu</button>
+</div>
+<div id="pad" hidden><div><button data-key="left" aria-label="Left">&larr;</button><button data-key="right" aria-label="Right">&rarr;</button></div><div><button data-key="down" aria-label="Drop down">&darr;</button><button data-key="jump" aria-label="Jump">&uarr;</button></div></div>
+<div class="screen" id="screen"><div class="card" id="card" role="dialog" aria-live="polite"></div></div>
+<script id="data" type="application/json">{"title": "flask", "levels": [{"file": "src/flask/templating.py", "functions": [{"name": "DispatchingJinjaLoader.list_templates", "numbers": [108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120], "lines": [[["def", "k"], [" ", ""], ["list_templates", "d"], ["(self) -> list[str]:", ""]], [["    result = set()", ""]], [["    loader = self.app.jinja_loader", ""]], [["    ", ""], ["if", "k"], [" loader ", ""], ["is", "k"], [" ", ""], ["not", "k"], [" ", ""], ["None", "k"], [":", ""]], [["        result.update(loader.list_templates())", ""]], [], [["    ", ""], ["for", "k"], [" blueprint ", ""], ["in", "k"], [" self.app.iter_blueprints():", ""]], [["        loader = blueprint.jinja_loader", ""]], [["        ", ""], ["if", "k"], [" loader ", ""], ["is", "k"], [" ", ""], ["not", "k"], [" ", ""], ["None", "k"], [":", ""]], [["            ", ""], ["for", "k"], [" template ", ""], ["in", "k"], [" loader.list_templates():", ""]], [["                result.add(template)", ""]], [], [["    ", ""], ["return", "k"], [" list(result)", ""]]], "questions": [{"q": "What can DispatchingJinjaLoader.list_templates() return?", "code": null, "options": ["current_app.ensure_sync(meth)(**kwargs)", "builder.get_request()", "list(result)", "self._get_source_fast(environment, template)"], "answer": 2, "why": "return list(result)"}]}, {"name": "_stream", "numbers": [163, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178], "lines": [[["def", "k"], [" ", ""], ["_stream", "d"], ["(", ""]], [["    ctx: AppContext, template: Template, context: dict[str, t.Any]", ""]], [[") -> t.Iterator[str]:", ""]], [["    app = ctx.app", ""]], [["    app.update_template_context(ctx, context)", ""]], [["    before_render_template.send(", ""]], [["        app, _async_wrapper=app.ensure_sync, template=template, context=context", ""]], [["    )", ""]], [], [["    ", ""], ["def", "k"], [" ", ""], ["generate", "d"], ["() -> t.Iterator[str]:", ""]], [["        ", ""], ["yield", "k"], [" ", ""], ["from", "k"], [" template.generate(context)", ""]], [["        template_rendered.send(", ""]], [["            app, _async_wrapper=app.ensure_sync, template=template, context=context", ""]], [["        )", ""]], [], [["    ", ""], ["return", "k"], [" stream_with_context(generate())", ""]]], "questions": [{"q": "A bug ate a line of _stream(). Which one goes back?", "code": "    app = ctx.app\n    ????????\n    before_render_template.send(", "options": ["defaults = dict(defaults, **options.pop(\"defaults\"))", "app.update_template_context(ctx, context)", "self.record_once(register_template_filter)", "BaseEnvironment.__init__(self, **options)"], "answer": 1, "why": "It's line 167 of src/flask/templating.py."}]}, {"name": "DispatchingJinjaLoader._get_source_explained", "numbers": [64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86], "lines": [[["def", "k"], [" ", ""], ["_get_source_explained", "d"], ["(", ""]], [["    self, environment: BaseEnvironment, template: str", ""]], [[") -> tuple[str, str | ", ""], ["None", "k"], [", t.Callable[[], bool] | ", ""], ["None", "k"], ["]:", ""]], [["    attempts = []", ""]], [["    rv: tuple[str, str | ", ""], ["None", "k"], [", t.Callable[[], bool] | ", ""], ["None", "k"], ["] | ", ""], ["None", "k"]], [["    trv: ", ""], ["None", "k"], [" | (tuple[str, str | ", ""], ["None", "k"], [", t.Callable[[], bool] | ", ""], ["None", "k"], ["]) = ", ""], ["None", "k"]], [], [["    ", ""], ["for", "k"], [" srcobj, loader ", ""], ["in", "k"], [" self._iter_loaders(template):", ""]], [["        ", ""], ["try", "k"], [":", ""]], [["            rv = loader.get_source(environment, template)", ""]], [["            ", ""], ["if", "k"], [" trv ", ""], ["is", "k"], [" ", ""], ["None", "k"], [":", ""]], [["                trv = rv", ""]], [["        ", ""], ["except", "k"], [" TemplateNotFound:", ""]], [["            rv = ", ""], ["None", "k"]], [["        attempts.append((loader, srcobj, rv))", ""]], [], [["    ", ""], ["from", "k"], [" .debughelpers ", ""], ["import", "k"], [" explain_template_loading_attempts", ""]], [], [["    explain_template_loading_attempts(self.app, template, attempts)", ""]], [], [["    ", ""], ["if", "k"], [" trv ", ""], ["is", "k"], [" ", ""], ["not", "k"], [" ", ""], ["None", "k"], [":", ""]], [["        ", ""], ["return", "k"], [" trv", ""]], [["    ", ""], ["raise", "k"], [" TemplateNotFound(template)", ""]]], "questions": [{"q": "What does DispatchingJinjaLoader._get_source_explained() take in?", "code": null, "options": ["(environment, template)", "(path_or_file, mimetype, as_attachment, download_name, conditional, etag, last_modified, max_age)", "(variable_name, silent)", "(loader)"], "answer": 0, "why": "DispatchingJinjaLoader._get_source_explained(environment, template)"}, {"q": "What can DispatchingJinjaLoader._get_source_explained() return?", "code": null, "options": ["logger", "open(path, mode)", "trv", "self._max_content_length"], "answer": 2, "why": "return trv"}, {"q": "Which of these does DispatchingJinjaLoader._get_source_explained() call?", "code": null, "options": ["TypeError()", "AssertionError()", "defaultdict()", "get_source()"], "answer": 3, "why": "get_source() is in there. The others never appear in it."}]}]}, {"file": "src/flask/config.py", "functions": [{"name": "Config.get_namespace", "numbers": [323, 324, 325, 326, 353, 354, 355, 356, 357, 358, 359, 360, 361, 362, 363, 364], "lines": [[["def", "k"], [" ", ""], ["get_namespace", "d"], ["(", ""]], [["    self, namespace: str, lowercase: bool = ", ""], ["True", "k"], [", trim_namespace: bool = ", ""], ["True", "k"]], [[") -> dict[str, t.Any]:", ""]], [["    ", ""], ["\"\"\"Returns a dictionary containing a subset of configuration options", "s"]], [["    rv = {}", ""]], [["    ", ""], ["for", "k"], [" k, v ", ""], ["in", "k"], [" self.items():", ""]], [["        ", ""], ["if", "k"], [" ", ""], ["not", "k"], [" k.startswith(namespace):", ""]], [["            ", ""], ["continue", "k"]], [["        ", ""], ["if", "k"], [" trim_namespace:", ""]], [["            key = k[len(namespace) :]", ""]], [["        ", ""], ["else", "k"], [":", ""]], [["            key = k", ""]], [["        ", ""], ["if", "k"], [" lowercase:", ""]], [["            key = key.lower()", ""]], [["        rv[key] = v", ""]], [["    ", ""], ["return", "k"], [" rv", ""]]], "questions": [{"q": "What does Config.get_namespace() take in?", "code": null, "options": ["(tag_class, force, index)", "(e)", "(method, rule, options)", "(namespace, lowercase, trim_namespace)"], "answer": 3, "why": "Config.get_namespace(namespace, lowercase, trim_namespace)"}]}, {"name": "Config.from_pyfile", "numbers": [187, 188, 189, 190, 204, 205, 206, 207, 208, 209, 210, 211, 212, 213, 214, 215, 216], "lines": [[["def", "k"], [" ", ""], ["from_pyfile", "d"], ["(", ""]], [["    self, filename: str | os.PathLike[str], silent: bool = ", ""], ["False", "k"]], [[") -> bool:", ""]], [["    ", ""], ["\"\"\"Updates the values in the config from a Python file.  This function", "s"]], [["    filename = os.path.join(self.root_path, filename)", ""]], [["    d = types.ModuleType(", ""], ["\"config\"", "s"], [")", ""]], [["    d.__file__ = filename", ""]], [["    ", ""], ["try", "k"], [":", ""]], [["        ", ""], ["with", "k"], [" open(filename, mode=", ""], ["\"rb\"", "s"], [") ", ""], ["as", "k"], [" config_file:", ""]], [["            exec(compile(config_file.read(), filename, ", ""], ["\"exec\"", "s"], ["), d.__dict__)", ""]], [["    ", ""], ["except", "k"], [" OSError ", ""], ["as", "k"], [" e:", ""]], [["        ", ""], ["if", "k"], [" silent ", ""], ["and", "k"], [" e.errno ", ""], ["in", "k"], [" (errno.ENOENT, errno.EISDIR, errno.ENOTDIR):", ""]], [["            ", ""], ["return", "k"], [" ", ""], ["False", "k"]], [["        e.strerror = ", ""], ["f\"Unable to load configuration file (", "s"], ["{e.strerror}", ""], [")\"", "s"]], [["        ", ""], ["raise", "k"]], [["    self.from_object(d)", ""]], [["    ", ""], ["return", "k"], [" ", ""], ["True", "k"]]], "questions": [{"q": "Which of these does Config.from_pyfile() call?", "code": null, "options": ["_split_blueprint_path()", "__import__()", "exec()", "startswith()"], "answer": 2, "why": "exec() is in there. The others never appear in it."}]}, {"name": "Config.from_file", "numbers": [256, 257, 258, 259, 260, 261, 262, 263, 290, 291, 292, 293, 294, 295, 296, 297, 298, 299, 300, 301, 302], "lines": [[["def", "k"], [" ", ""], ["from_file", "d"], ["(", ""]], [["    self,", ""]], [["    filename: str | os.PathLike[str],", ""]], [["    load: t.Callable[[t.IO[t.Any]], t.Mapping[str, t.Any]],", ""]], [["    silent: bool = ", ""], ["False", "k"], [",", ""]], [["    text: bool = ", ""], ["True", "k"], [",", ""]], [[") -> bool:", ""]], [["    ", ""], ["\"\"\"Update the values in the config from a file that is loaded", "s"]], [["    filename = os.path.join(self.root_path, filename)", ""]], [], [["    ", ""], ["try", "k"], [":", ""]], [["        ", ""], ["with", "k"], [" open(filename, ", ""], ["\"r\"", "s"], [" ", ""], ["if", "k"], [" text ", ""], ["else", "k"], [" ", ""], ["\"rb\"", "s"], [") ", ""], ["as", "k"], [" f:", ""]], [["            obj = load(f)", ""]], [["    ", ""], ["except", "k"], [" OSError ", ""], ["as", "k"], [" e:", ""]], [["        ", ""], ["if", "k"], [" silent ", ""], ["and", "k"], [" e.errno ", ""], ["in", "k"], [" (errno.ENOENT, errno.EISDIR):", ""]], [["            ", ""], ["return", "k"], [" ", ""], ["False", "k"]], [], [["        e.strerror = ", ""], ["f\"Unable to load configuration file (", "s"], ["{e.strerror}", ""], [")\"", "s"]], [["        ", ""], ["raise", "k"]], [], [["    ", ""], ["return", "k"], [" self.from_mapping(obj)", ""]]], "questions": [{"q": "A bug ate a line of Config.from_file(). Which one goes back?", "code": "    except OSError as e:\n        ????????\n            return False", "options": ["if \"obj\" not in extra and \"obj\" not in self.context_settings:", "for key, value in self.error_handler_spec.items():", "if silent and e.errno in (errno.ENOENT, errno.EISDIR):", "for _srcobj, loader in self._iter_loaders(template):"], "answer": 2, "why": "It's line 296 of src/flask/config.py."}, {"q": "Which of these does Config.from_file() call?", "code": null, "options": ["hasattr()", "read()", "open()", "add_app_template_filter()"], "answer": 2, "why": "open() is in there. The others never appear in it."}, {"q": "What can Config.from_file() return?", "code": null, "options": ["f(self, *args, **kwargs)", "builder.get_request()", "[super_convert(item, param, ctx) for item in items]", "False"], "answer": 3, "why": "return False"}]}]}, {"file": "src/flask/debughelpers.py", "functions": [{"name": "DebugFilesKeyError.__init__", "numbers": [28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44], "lines": [[["def", "k"], [" ", ""], ["__init__", "d"], ["(self, request: Request, key: str) -> ", ""], ["None", "k"], [":", ""]], [["    form_matches = request.form.getlist(key)", ""]], [["    buf = [", ""]], [["        ", ""], ["f\"You tried to access the file ", "s"], ["{key!r}", ""], [" in the request.files\"", "s"]], [["        ", ""], ["\" dictionary but it does not exist. The mimetype for the\"", "s"]], [["        ", ""], ["f\" request is ", "s"], ["{request.mimetype!r}", ""], [" instead of\"", "s"]], [["        ", ""], ["\" 'multipart/form-data' which means that no file contents\"", "s"]], [["        ", ""], ["\" were transmitted. To fix this error you should provide\"", "s"]], [["        ", ""], ["' enctype=\"multipart/form-data\" in your form.'", "s"]], [["    ]", ""]], [["    ", ""], ["if", "k"], [" form_matches:", ""]], [["        names = ", ""], ["\", \"", "s"], [".join(repr(x) ", ""], ["for", "k"], [" x ", ""], ["in", "k"], [" form_matches)", ""]], [["        buf.append(", ""]], [["            ", ""], ["\"\\n\\nThe browser instead transmitted some file names. \"", "s"]], [["            ", ""], ["f\"This was submitted: ", "s"], ["{names}", ""], ["\"", "s"]], [["        )", ""]], [["    self.msg = ", ""], ["\"\"", "s"], [".join(buf)", ""]]], "questions": [{"q": "What does DebugFilesKeyError.__init__() take in?", "code": null, "options": ["(tag_class, force, index)", "(message, category)", "(instance_relative)", "(request, key)"], "answer": 3, "why": "DebugFilesKeyError.__init__(request, key)"}]}, {"name": "attach_enctype_error_multidict", "numbers": [81, 82, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104], "lines": [[["def", "k"], [" ", ""], ["attach_enctype_error_multidict", "d"], ["(request: Request) -> ", ""], ["None", "k"], [":", ""]], [["    ", ""], ["\"\"\"Patch ``request.files.__getitem__`` to raise a descriptive error", "s"]], [["    oldcls = request.files.__class__", ""]], [], [["    ", ""], ["class", "k"], [" ", ""], ["newcls", "d"], ["(oldcls):  ", ""], ["# type: ignore[valid-type, misc]", "c"]], [["        ", ""], ["def", "k"], [" ", ""], ["__getitem__", "d"], ["(self, key: str) -> t.Any:", ""]], [["            ", ""], ["try", "k"], [":", ""]], [["                ", ""], ["return", "k"], [" super().__getitem__(key)", ""]], [["            ", ""], ["except", "k"], [" KeyError ", ""], ["as", "k"], [" e:", ""]], [["                ", ""], ["if", "k"], [" key ", ""], ["not", "k"], [" ", ""], ["in", "k"], [" request.form:", ""]], [["                    ", ""], ["raise", "k"]], [], [["                ", ""], ["raise", "k"], [" DebugFilesKeyError(request, key).with_traceback(", ""]], [["                    e.__traceback__", ""]], [["                ) ", ""], ["from", "k"], [" ", ""], ["None", "k"]], [], [["    newcls.__name__ = oldcls.__name__", ""]], [["    newcls.__module__ = oldcls.__module__", ""]], [["    request.files.__class__ = newcls", ""]]], "questions": [{"q": "Which function says this about itself?\n\u201cPatch ``request.files.__getitem__`` to raise a descriptive error\u201d", "code": null, "options": ["attach_enctype_error_multidict()", "Flask.create_jinja_environment()", "with_appcontext()", "App.redirect()"], "answer": 0, "why": "That's the docstring of attach_enctype_error_multidict()."}]}, {"name": "FormDataRoutingRedirect.__init__", "numbers": [57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78], "lines": [[["def", "k"], [" ", ""], ["__init__", "d"], ["(self, request: Request) -> ", ""], ["None", "k"], [":", ""]], [["    exc = request.routing_exception", ""]], [["    ", ""], ["assert", "k"], [" isinstance(exc, RequestRedirect)", ""]], [["    buf = [", ""]], [["        ", ""], ["f\"A request was sent to '", "s"], ["{request.url}", ""], ["', but routing issued\"", "s"]], [["        ", ""], ["f\" a redirect to the canonical URL '", "s"], ["{exc.new_url}", ""], ["'.\"", "s"]], [["    ]", ""]], [], [["    ", ""], ["if", "k"], [" ", ""], ["f\"", "s"], ["{request.base_url}", ""], ["/\"", "s"], [" == exc.new_url.partition(", ""], ["\"?\"", "s"], [")[", ""], ["0", "n"], ["]:", ""]], [["        buf.append(", ""]], [["            ", ""], ["\" The URL was defined with a trailing slash. Flask\"", "s"]], [["            ", ""], ["\" will redirect to the URL with a trailing slash if it\"", "s"]], [["            ", ""], ["\" was accessed without one.\"", "s"]], [["        )", ""]], [], [["    buf.append(", ""]], [["        ", ""], ["\" Send requests to the canonical URL, or use 307 or 308 for\"", "s"]], [["        ", ""], ["\" routing redirects. Otherwise, browsers will drop form\"", "s"]], [["        ", ""], ["\" data.\\n\\n\"", "s"]], [["        ", ""], ["\"This exception is only raised in debug mode.\"", "s"]], [["    )", ""]], [["    super().__init__(", ""], ["\"\"", "s"], [".join(buf))", ""]]], "questions": [{"q": "Which of these does FormDataRoutingRedirect.__init__() call?", "code": null, "options": ["join()", "finalize_request()", "hasattr()", "get_help_option_names()"], "answer": 0, "why": "join() is in there. The others never appear in it."}, {"q": "A bug ate a line of FormDataRoutingRedirect.__init__(). Which one goes back?", "code": "\n    ????????\n        buf.append(", "options": ["if ctx.has_request:", "if name == \"request_ctx\":", "if f\"{request.base_url}/\" == exc.new_url.partition(\"?\")[0]:", "if self.get_converter is not None:"], "answer": 2, "why": "It's line 65 of src/flask/debughelpers.py."}, {"q": "What does FormDataRoutingRedirect.__init__() take in?", "code": null, "options": ["(func)", "(request)", "(request, key)", "(resource, mode, encoding)"], "answer": 1, "why": "FormDataRoutingRedirect.__init__(request)"}]}]}, {"file": "src/flask/sansio/app.py", "functions": [{"name": "App.trap_http_exception", "numbers": [894, 895, 911, 912, 913, 914, 915, 916, 917, 918, 919, 920, 921, 922, 923, 924, 925, 926, 927], "lines": [[["def", "k"], [" ", ""], ["trap_http_exception", "d"], ["(self, e: Exception) -> bool:", ""]], [["    ", ""], ["\"\"\"Checks if an HTTP exception should be trapped or not.  By default", "s"]], [["    ", ""], ["if", "k"], [" self.config[", ""], ["\"TRAP_HTTP_EXCEPTIONS\"", "s"], ["]:", ""]], [["        ", ""], ["return", "k"], [" ", ""], ["True", "k"]], [], [["    trap_bad_request = self.config[", ""], ["\"TRAP_BAD_REQUEST_ERRORS\"", "s"], ["]", ""]], [], [["    ", ""], ["# if unset, trap key errors in debug mode", "c"]], [["    ", ""], ["if", "k"], [" (", ""]], [["        trap_bad_request ", ""], ["is", "k"], [" ", ""], ["None", "k"]], [["        ", ""], ["and", "k"], [" self.debug", ""]], [["        ", ""], ["and", "k"], [" isinstance(e, BadRequestKeyError)", ""]], [["    ):", ""]], [["        ", ""], ["return", "k"], [" ", ""], ["True", "k"]], [], [["    ", ""], ["if", "k"], [" trap_bad_request:", ""]], [["        ", ""], ["return", "k"], [" isinstance(e, BadRequest)", ""]], [], [["    ", ""], ["return", "k"], [" ", ""], ["False", "k"]]], "questions": [{"q": "Which of these does App.trap_http_exception() call?", "code": null, "options": ["realpath()", "setLevel()", "attach_enctype_error_multidict()", "isinstance()"], "answer": 3, "why": "isinstance() is in there. The others never appear in it."}]}, {"name": "App.handle_url_build_error", "numbers": [982, 983, 984, 985, 999, 1000, 1001, 1002, 1003, 1004, 1005, 1006, 1007, 1008, 1009, 1010, 1011, 1012, 1013, 1014], "lines": [[["def", "k"], [" ", ""], ["handle_url_build_error", "d"], ["(", ""]], [["    self, error: BuildError, endpoint: str, values: dict[str, t.Any]", ""]], [[") -> str:", ""]], [["    ", ""], ["\"\"\"Called by :meth:`.url_for` if a", "s"]], [["    ", ""], ["for", "k"], [" handler ", ""], ["in", "k"], [" self.url_build_error_handlers:", ""]], [["        ", ""], ["try", "k"], [":", ""]], [["            rv = handler(error, endpoint, values)", ""]], [["        ", ""], ["except", "k"], [" BuildError ", ""], ["as", "k"], [" e:", ""]], [["            ", ""], ["# make error available outside except block", "c"]], [["            error = e", ""]], [["        ", ""], ["else", "k"], [":", ""]], [["            ", ""], ["if", "k"], [" rv ", ""], ["is", "k"], [" ", ""], ["not", "k"], [" ", ""], ["None", "k"], [":", ""]], [["                ", ""], ["return", "k"], [" rv", ""]], [], [["    ", ""], ["# Re-raise if called with an active exception, otherwise raise", "c"]], [["    ", ""], ["# the passed in exception.", "c"]], [["    ", ""], ["if", "k"], [" error ", ""], ["is", "k"], [" sys.exc_info()[", ""], ["1", "n"], ["]:", ""]], [["        ", ""], ["raise", "k"]], [], [["    ", ""], ["raise", "k"], [" error", ""]]], "questions": [{"q": "Which function says this about itself?\n\u201cCalled by :meth:`.url_for` if a\u201d", "code": null, "options": ["Scaffold.register_error_handler()", "Config.from_mapping()", "Flask.test_client()", "App.handle_url_build_error()"], "answer": 3, "why": "That's the docstring of App.handle_url_build_error()."}]}, {"name": "App._find_error_handler", "numbers": [869, 870, 871, 872, 877, 878, 879, 880, 881, 882, 883, 884, 885, 886, 887, 888, 889, 890, 891, 892], "lines": [[["def", "k"], [" ", ""], ["_find_error_handler", "d"], ["(", ""]], [["    self, e: Exception, blueprints: list[str]", ""]], [[") -> ft.ErrorHandlerCallable | ", ""], ["None", "k"], [":", ""]], [["    ", ""], ["\"\"\"Return a registered error handler for an exception in this order:", "s"]], [["    exc_class, code = self._get_exc_class_and_code(type(e))", ""]], [["    names = (*blueprints, ", ""], ["None", "k"], [")", ""]], [], [["    ", ""], ["for", "k"], [" c ", ""], ["in", "k"], [" (code, ", ""], ["None", "k"], [") ", ""], ["if", "k"], [" code ", ""], ["is", "k"], [" ", ""], ["not", "k"], [" ", ""], ["None", "k"], [" ", ""], ["else", "k"], [" (", ""], ["None", "k"], [",):", ""]], [["        ", ""], ["for", "k"], [" name ", ""], ["in", "k"], [" names:", ""]], [["            handler_map = self.error_handler_spec[name][c]", ""]], [], [["            ", ""], ["if", "k"], [" ", ""], ["not", "k"], [" handler_map:", ""]], [["                ", ""], ["continue", "k"]], [], [["            ", ""], ["for", "k"], [" cls ", ""], ["in", "k"], [" exc_class.__mro__:", ""]], [["                handler = handler_map.get(cls)", ""]], [], [["                ", ""], ["if", "k"], [" handler ", ""], ["is", "k"], [" ", ""], ["not", "k"], [" ", ""], ["None", "k"], [":", ""]], [["                    ", ""], ["return", "k"], [" handler", ""]], [["    ", ""], ["return", "k"], [" ", ""], ["None", "k"]]], "questions": [{"q": "A bug ate a line of App._find_error_handler(). Which one goes back?", "code": "    \"\"\"Return a registered error handler for an exception in this order:\n    ????????\n    names = (*blueprints, None)", "options": ["self._get_session()", "exc_class, code = self._get_exc_class_and_code(type(e))", "return open(path, mode)", "meth = getattr(self, request.method.lower(), None)"], "answer": 1, "why": "It's line 877 of src/flask/sansio/app.py."}, {"q": "What does App._find_error_handler() take in?", "code": null, "options": ["(f, name)", "(name, get_converter)", "(rule, **options)", "(e, blueprints)"], "answer": 3, "why": "App._find_error_handler(e, blueprints)"}, {"q": "What can App._find_error_handler() return?", "code": null, "options": ["self.session_class(data)", "ctx.invoke(f, *args, **kwargs)", "handler", "super().max_content_length"], "answer": 2, "why": "return handler"}]}]}, {"file": "src/flask/helpers.py", "functions": [{"name": "url_for", "numbers": [200, 201, 202, 203, 204, 205, 206, 207, 208, 209, 244, 245, 246, 247, 248, 249, 250, 251], "lines": [[["def", "k"], [" ", ""], ["url_for", "d"], ["(", ""]], [["    endpoint: str,", ""]], [["    *,", ""]], [["    _anchor: str | ", ""], ["None", "k"], [" = ", ""], ["None", "k"], [",", ""]], [["    _method: str | ", ""], ["None", "k"], [" = ", ""], ["None", "k"], [",", ""]], [["    _scheme: str | ", ""], ["None", "k"], [" = ", ""], ["None", "k"], [",", ""]], [["    _external: bool | ", ""], ["None", "k"], [" = ", ""], ["None", "k"], [",", ""]], [["    **values: t.Any,", ""]], [[") -> str:", ""]], [["    ", ""], ["\"\"\"Generate a URL to the given endpoint with the given values.", "s"]], [["    ", ""], ["return", "k"], [" current_app.url_for(", ""]], [["        endpoint,", ""]], [["        _anchor=_anchor,", ""]], [["        _method=_method,", ""]], [["        _scheme=_scheme,", ""]], [["        _external=_external,", ""]], [["        **values,", ""]], [["    )", ""]]], "questions": [{"q": "What does url_for() take in?", "code": null, "options": ["(request)", "(root_path, defaults)", "(instance_relative)", "(endpoint, _anchor, _method, _scheme, _external, **values)"], "answer": 3, "why": "url_for(endpoint, _anchor, _method, _scheme, _external, **values)"}]}, {"name": "flash", "numbers": [326, 327, 341, 342, 343, 344, 345, 346, 347, 348, 349, 350, 351, 352, 353, 354, 355, 356, 357], "lines": [[["def", "k"], [" ", ""], ["flash", "d"], ["(message: str, category: str = ", ""], ["\"message\"", "s"], [") -> ", ""], ["None", "k"], [":", ""]], [["    ", ""], ["\"\"\"Flashes a message to the next request.  In order to remove the", "s"]], [["    ", ""], ["# Original implementation:", "c"]], [["    ", ""], ["#", "c"]], [["    ", ""], ["#     session.setdefault('_flashes', []).append((category, message))", "c"]], [["    ", ""], ["#", "c"]], [["    ", ""], ["# This assumed that changes made to mutable structures in the session are", "c"]], [["    ", ""], ["# always in sync with the session object, which is not true for session", "c"]], [["    ", ""], ["# implementations that use external storage for keeping their keys/values.", "c"]], [["    flashes = session.get(", ""], ["\"_flashes\"", "s"], [", [])", ""]], [["    flashes.append((category, message))", ""]], [["    session[", ""], ["\"_flashes\"", "s"], ["] = flashes", ""]], [["    app = current_app._get_current_object()", ""]], [["    message_flashed.send(", ""]], [["        app,", ""]], [["        _async_wrapper=app.ensure_sync,", ""]], [["        message=message,", ""]], [["        category=category,", ""]], [["    )", ""]]], "questions": [{"q": "Which of these does flash() call?", "code": null, "options": ["on_json_loading_failed()", "send()", "app_context()", "__repr__()"], "answer": 1, "why": "send() is in there. The others never appear in it."}]}, {"name": "send_file", "numbers": [417, 418, 419, 420, 421, 422, 423, 424, 425, 426, 427, 528, 529, 530, 531, 532, 533, 534, 535, 536, 537, 538, 539, 540], "lines": [[["def", "k"], [" ", ""], ["send_file", "d"], ["(", ""]], [["    path_or_file: os.PathLike[t.AnyStr] | str | t.IO[bytes],", ""]], [["    mimetype: str | ", ""], ["None", "k"], [" = ", ""], ["None", "k"], [",", ""]], [["    as_attachment: bool = ", ""], ["False", "k"], [",", ""]], [["    download_name: str | ", ""], ["None", "k"], [" = ", ""], ["None", "k"], [",", ""]], [["    conditional: bool = ", ""], ["True", "k"], [",", ""]], [["    etag: bool | str = ", ""], ["True", "k"], [",", ""]], [["    last_modified: datetime | int | float | ", ""], ["None", "k"], [" = ", ""], ["None", "k"], [",", ""]], [["    max_age: ", ""], ["None", "k"], [" | (int | t.Callable[[str | ", ""], ["None", "k"], ["], int | ", ""], ["None", "k"], ["]) = ", ""], ["None", "k"], [",", ""]], [[") -> Response:", ""]], [["    ", ""], ["\"\"\"Send the contents of a file to the client.", "s"]], [["    ", ""], ["return", "k"], [" werkzeug.utils.send_file(  ", ""], ["# type: ignore[return-value]", "c"]], [["        **_prepare_send_file_kwargs(", ""]], [["            path_or_file=path_or_file,", ""]], [["            environ=request.environ,", ""]], [["            mimetype=mimetype,", ""]], [["            as_attachment=as_attachment,", ""]], [["            download_name=download_name,", ""]], [["            conditional=conditional,", ""]], [["            etag=etag,", ""]], [["            last_modified=last_modified,", ""]], [["            max_age=max_age,", ""]], [["        )", ""]], [["    )", ""]]], "questions": [{"q": "What does send_file() take in?", "code": null, "options": ["(error, endpoint, values)", "(location, code)", "(path_or_file, mimetype, as_attachment, download_name, conditional, etag, last_modified, max_age)", "(ctx, name)"], "answer": 2, "why": "send_file(path_or_file, mimetype, as_attachment, download_name, conditional, etag, last_modified, max_age)"}, {"q": "Which function says this about itself?\n\u201cSend the contents of a file to the client.\u201d", "code": null, "options": ["App.template_filter()", "_stream()", "_make_timedelta()", "send_file()"], "answer": 3, "why": "That's the docstring of send_file()."}, {"q": "Which of these does send_file() call?", "code": null, "options": ["TypeError()", "_prepare_send_file_kwargs()", "DebugFilesKeyError()", "get_help_option_names()"], "answer": 1, "why": "_prepare_send_file_kwargs() is in there. The others never appear in it."}]}]}, {"file": "src/flask/cli.py", "functions": [{"name": "prepare_import", "numbers": [200, 201, 204, 205, 206, 207, 208, 209, 210, 211, 212, 213, 214, 215, 216, 217, 218, 219, 220, 221, 222, 223, 224, 225, 226], "lines": [[["def", "k"], [" ", ""], ["prepare_import", "d"], ["(path: str) -> str:", ""]], [["    ", ""], ["\"\"\"Given a filename this will try to calculate the python path, add it", "s"]], [["    path = os.path.realpath(path)", ""]], [], [["    fname, ext = os.path.splitext(path)", ""]], [["    ", ""], ["if", "k"], [" ext == ", ""], ["\".py\"", "s"], [":", ""]], [["        path = fname", ""]], [], [["    ", ""], ["if", "k"], [" os.path.basename(path) == ", ""], ["\"__init__\"", "s"], [":", ""]], [["        path = os.path.dirname(path)", ""]], [], [["    module_name = []", ""]], [], [["    ", ""], ["# move up until outside package structure (no __init__.py)", "c"]], [["    ", ""], ["while", "k"], [" ", ""], ["True", "k"], [":", ""]], [["        path, name = os.path.split(path)", ""]], [["        module_name.append(name)", ""]], [], [["        ", ""], ["if", "k"], [" ", ""], ["not", "k"], [" os.path.exists(os.path.join(path, ", ""], ["\"__init__.py\"", "s"], [")):", ""]], [["            ", ""], ["break", "k"]], [], [["    ", ""], ["if", "k"], [" sys.path[", ""], ["0", "n"], ["] != path:", ""]], [["        sys.path.insert(", ""], ["0", "n"], [", path)", ""]], [], [["    ", ""], ["return", "k"], [" ", ""], ["\".\"", "s"], [".join(module_name[::-", ""], ["1", "n"], ["])", ""]]], "questions": [{"q": "What can prepare_import() return?", "code": null, "options": ["'.'.join(module_name[::-1])", "_stream(ctx, template, context)", "update_wrapper(decorator, f)", "decorator"], "answer": 0, "why": "return '.'.join(module_name[::-1])"}]}, {"name": "FlaskGroup.get_command", "numbers": [609, 610, 611, 612, 613, 614, 615, 616, 617, 618, 619, 620, 621, 622, 623, 624, 625, 626, 627, 628, 629, 630, 631, 632, 633, 634], "lines": [[["def", "k"], [" ", ""], ["get_command", "d"], ["(self, ctx: click.Context, name: str) -> click.Command | ", ""], ["None", "k"], [":", ""]], [["    self._load_plugin_commands()", ""]], [["    ", ""], ["# Look up built-in and plugin commands, which should be", "c"]], [["    ", ""], ["# available even if the app fails to load.", "c"]], [["    rv = super().get_command(ctx, name)", ""]], [], [["    ", ""], ["if", "k"], [" rv ", ""], ["is", "k"], [" ", ""], ["not", "k"], [" ", ""], ["None", "k"], [":", ""]], [["        ", ""], ["return", "k"], [" rv", ""]], [], [["    info = ctx.ensure_object(ScriptInfo)", ""]], [], [["    ", ""], ["# Look up commands provided by the app, showing an error and", "c"]], [["    ", ""], ["# continuing if the app couldn't be loaded.", "c"]], [["    ", ""], ["try", "k"], [":", ""]], [["        app = info.load_app()", ""]], [["    ", ""], ["except", "k"], [" NoAppException ", ""], ["as", "k"], [" e:", ""]], [["        click.secho(", ""], ["f\"Error: ", "s"], ["{e.format_message()}", ""], ["\\n\"", "s"], [", err=", ""], ["True", "k"], [", fg=", ""], ["\"red\"", "s"], [")", ""]], [["        ", ""], ["return", "k"], [" ", ""], ["None", "k"]], [], [["    ", ""], ["# Push an app context for the loaded app unless it is already", "c"]], [["    ", ""], ["# active somehow. This makes the context available to parameter", "c"]], [["    ", ""], ["# and command callbacks without needing @with_appcontext.", "c"]], [["    ", ""], ["if", "k"], [" ", ""], ["not", "k"], [" current_app ", ""], ["or", "k"], [" current_app._get_current_object() ", ""], ["is", "k"], [" ", ""], ["not", "k"], [" app:", ""]], [["        ctx.with_resource(app.app_context())", ""]], [], [["    ", ""], ["return", "k"], [" app.cli.get_command(ctx, name)", ""]]], "questions": [{"q": "What does FlaskGroup.get_command() take in?", "code": null, "options": ["(instance_relative)", "(ctx)", "(*args, **kwargs)", "(ctx, name)"], "answer": 3, "why": "FlaskGroup.get_command(ctx, name)"}]}, {"name": "ScriptInfo.__init__", "numbers": [305, 306, 307, 308, 309, 310, 311, 312, 313, 314, 315, 316, 317, 318, 319, 320, 321, 322, 323, 324, 325, 326, 327, 328, 329, 330, 331], "lines": [[["def", "k"], [" ", ""], ["__init__", "d"], ["(", ""]], [["    self,", ""]], [["    app_import_path: str | ", ""], ["None", "k"], [" = ", ""], ["None", "k"], [",", ""]], [["    create_app: t.Callable[..., Flask] | ", ""], ["None", "k"], [" = ", ""], ["None", "k"], [",", ""]], [["    set_debug_flag: bool = ", ""], ["True", "k"], [",", ""]], [["    load_dotenv_defaults: bool = ", ""], ["True", "k"], [",", ""]], [[") -> ", ""], ["None", "k"], [":", ""]], [["    ", ""], ["#: Optionally the import path for the Flask application.", "c"]], [["    self.app_import_path = app_import_path", ""]], [["    ", ""], ["#: Optionally a function that is passed the script info to create", "c"]], [["    ", ""], ["#: the instance of the application.", "c"]], [["    self.create_app = create_app", ""]], [["    ", ""], ["#: A dictionary with arbitrary data that can be associated with", "c"]], [["    ", ""], ["#: this script info.", "c"]], [["    self.data: dict[t.Any, t.Any] = {}", ""]], [["    self.set_debug_flag = set_debug_flag", ""]], [], [["    self.load_dotenv_defaults = get_load_dotenv(load_dotenv_defaults)", ""]], [["    ", ""], ["\"\"\"Whether default ``.flaskenv`` and ``.env`` files should be loaded.", "s"]], [], [["    ``ScriptInfo`` doesn't load anything, this is for reference when doing", "s"]], [["    the load elsewhere during processing.", "s"]], [], [["    .. versionadded:: 3.1", "s"]], [["    \"\"\"", "s"]], [], [["    self._loaded_app: Flask | ", ""], ["None", "k"], [" = ", ""], ["None", "k"]]], "questions": [{"q": "What does ScriptInfo.__init__() take in?", "code": null, "options": ["(endpoint, values)", "(app_import_path, create_app, set_debug_flag, load_dotenv_defaults)", "(filename, silent)", "(value)"], "answer": 1, "why": "ScriptInfo.__init__(app_import_path, create_app, set_debug_flag, load_dotenv_defaults)"}, {"q": "A bug ate a line of ScriptInfo.__init__(). Which one goes back?", "code": "    #: this script info.\n    ????????\n    self.set_debug_flag = set_debug_flag", "options": ["ctx = _cv_app.get(None)", "builder.close()", "return app_ctx", "self.data: dict[t.Any, t.Any] = {}"], "answer": 3, "why": "It's line 319 of src/flask/cli.py."}, {"q": "Which of these does ScriptInfo.__init__() call?", "code": null, "options": ["session_class()", "is_null_session()", "super_convert()", "get_load_dotenv()"], "answer": 3, "why": "get_load_dotenv() is in there. The others never appear in it."}]}]}, {"file": "src/flask/sansio/blueprints.py", "functions": [{"name": "Blueprint.add_url_rule", "numbers": [413, 414, 415, 416, 417, 418, 419, 420, 421, 427, 428, 429, 430, 431, 432, 433, 434, 435, 436, 437, 438, 439, 440, 441], "lines": [[["def", "k"], [" ", ""], ["add_url_rule", "d"], ["(", ""]], [["    self,", ""]], [["    rule: str,", ""]], [["    endpoint: str | ", ""], ["None", "k"], [" = ", ""], ["None", "k"], [",", ""]], [["    view_func: ft.RouteCallable | ", ""], ["None", "k"], [" = ", ""], ["None", "k"], [",", ""]], [["    provide_automatic_options: bool | ", ""], ["None", "k"], [" = ", ""], ["None", "k"], [",", ""]], [["    **options: t.Any,", ""]], [[") -> ", ""], ["None", "k"], [":", ""]], [["    ", ""], ["\"\"\"Register a URL rule with the blueprint. See :meth:`.Flask.add_url_rule` for", "s"]], [["    ", ""], ["if", "k"], [" endpoint ", ""], ["and", "k"], [" ", ""], ["\".\"", "s"], [" ", ""], ["in", "k"], [" endpoint:", ""]], [["        ", ""], ["raise", "k"], [" ValueError(", ""], ["\"'endpoint' may not contain a dot '.' character.\"", "s"], [")", ""]], [], [["    ", ""], ["if", "k"], [" view_func ", ""], ["and", "k"], [" hasattr(view_func, ", ""], ["\"__name__\"", "s"], [") ", ""], ["and", "k"], [" ", ""], ["\".\"", "s"], [" ", ""], ["in", "k"], [" view_func.__name__:", ""]], [["        ", ""], ["raise", "k"], [" ValueError(", ""], ["\"'view_func' name may not contain a dot '.' character.\"", "s"], [")", ""]], [], [["    self.record(", ""]], [["        ", ""], ["lambda", "k"], [" s: s.add_url_rule(", ""]], [["            rule,", ""]], [["            endpoint,", ""]], [["            view_func,", ""]], [["            provide_automatic_options=provide_automatic_options,", ""]], [["            **options,", ""]], [["        )", ""]], [["    )", ""]]], "questions": [{"q": "What does Blueprint.add_url_rule() take in?", "code": null, "options": ["(endpoint)", "(args, kwargs)", "(directory, path, **kwargs)", "(rule, endpoint, view_func, provide_automatic_options, **options)"], "answer": 3, "why": "Blueprint.add_url_rule(rule, endpoint, view_func, provide_automatic_options, **options)"}]}, {"name": "BlueprintSetupState.add_url_rule", "numbers": [87, 88, 89, 90, 91, 92, 93, 94, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116], "lines": [[["def", "k"], [" ", ""], ["add_url_rule", "d"], ["(", ""]], [["    self,", ""]], [["    rule: str,", ""]], [["    endpoint: str | ", ""], ["None", "k"], [" = ", ""], ["None", "k"], [",", ""]], [["    view_func: ft.RouteCallable | ", ""], ["None", "k"], [" = ", ""], ["None", "k"], [",", ""]], [["    **options: t.Any,", ""]], [[") -> ", ""], ["None", "k"], [":", ""]], [["    ", ""], ["\"\"\"A helper method to register a rule (and optionally a view function)", "s"]], [["    ", ""], ["if", "k"], [" self.url_prefix ", ""], ["is", "k"], [" ", ""], ["not", "k"], [" ", ""], ["None", "k"], [":", ""]], [["        ", ""], ["if", "k"], [" rule:", ""]], [["            rule = ", ""], ["\"/\"", "s"], [".join((self.url_prefix.rstrip(", ""], ["\"/\"", "s"], ["), rule.lstrip(", ""], ["\"/\"", "s"], [")))", ""]], [["        ", ""], ["else", "k"], [":", ""]], [["            rule = self.url_prefix", ""]], [["    options.setdefault(", ""], ["\"subdomain\"", "s"], [", self.subdomain)", ""]], [["    ", ""], ["if", "k"], [" endpoint ", ""], ["is", "k"], [" ", ""], ["None", "k"], [":", ""]], [["        endpoint = _endpoint_from_view_func(view_func)  ", ""], ["# type: ignore", "c"]], [["    defaults = self.url_defaults", ""]], [["    ", ""], ["if", "k"], [" ", ""], ["\"defaults\"", "s"], [" ", ""], ["in", "k"], [" options:", ""]], [["        defaults = dict(defaults, **options.pop(", ""], ["\"defaults\"", "s"], ["))", ""]], [], [["    self.app.add_url_rule(", ""]], [["        rule,", ""]], [["        ", ""], ["f\"", "s"], ["{self.name_prefix}", ""], [".", "s"], ["{self.name}", ""], [".", "s"], ["{endpoint}", ""], ["\"", "s"], [".lstrip(", ""], ["\".\"", "s"], ["),", ""]], [["        view_func,", ""]], [["        defaults=defaults,", ""]], [["        **options,", ""]], [["    )", ""]]], "questions": [{"q": "Which function says this about itself?\n\u201cA helper method to register a rule (and optionally a view function)\u201d", "code": null, "options": ["Scaffold.add_url_rule()", "flash()", "BlueprintSetupState.add_url_rule()", "FlaskGroup.make_context()"], "answer": 2, "why": "That's the docstring of BlueprintSetupState.add_url_rule()."}]}, {"name": "Blueprint._merge_blueprint_funcs", "numbers": [379, 380, 381, 382, 383, 384, 385, 386, 387, 388, 389, 390, 391, 392, 393, 394, 395, 396, 397, 398, 399, 400, 401, 402, 403, 404, 405, 406, 407, 408, 409, 410], "lines": [[["def", "k"], [" ", ""], ["_merge_blueprint_funcs", "d"], ["(self, app: App, name: str) -> ", ""], ["None", "k"], [":", ""]], [["    ", ""], ["def", "k"], [" ", ""], ["extend", "d"], ["(", ""]], [["        bp_dict: dict[ft.AppOrBlueprintKey, list[t.Any]],", ""]], [["        parent_dict: dict[ft.AppOrBlueprintKey, list[t.Any]],", ""]], [["    ) -> ", ""], ["None", "k"], [":", ""]], [["        ", ""], ["for", "k"], [" key, values ", ""], ["in", "k"], [" bp_dict.items():", ""]], [["            key = name ", ""], ["if", "k"], [" key ", ""], ["is", "k"], [" ", ""], ["None", "k"], [" ", ""], ["else", "k"], [" ", ""], ["f\"", "s"], ["{name}", ""], [".", "s"], ["{key}", ""], ["\"", "s"]], [["            parent_dict[key].extend(values)", ""]], [], [["    ", ""], ["for", "k"], [" key, value ", ""], ["in", "k"], [" self.error_handler_spec.items():", ""]], [["        key = name ", ""], ["if", "k"], [" key ", ""], ["is", "k"], [" ", ""], ["None", "k"], [" ", ""], ["else", "k"], [" ", ""], ["f\"", "s"], ["{name}", ""], [".", "s"], ["{key}", ""], ["\"", "s"]], [["        value = defaultdict(", ""]], [["            dict,", ""]], [["            {", ""]], [["                code: {exc_class: func ", ""], ["for", "k"], [" exc_class, func ", ""], ["in", "k"], [" code_values.items()}", ""]], [["                ", ""], ["for", "k"], [" code, code_values ", ""], ["in", "k"], [" value.items()", ""]], [["            },", ""]], [["        )", ""]], [["        app.error_handler_spec[key] = value", ""]], [], [["    ", ""], ["for", "k"], [" endpoint, func ", ""], ["in", "k"], [" self.view_functions.items():", ""]], [["        app.view_functions[endpoint] = func", ""]], [], [["    extend(self.before_request_funcs, app.before_request_funcs)", ""]], [["    extend(self.after_request_funcs, app.after_request_funcs)", ""]], [["    extend(", ""]], [["        self.teardown_request_funcs,", ""]], [["        app.teardown_request_funcs,", ""]], [["    )", ""]], [["    extend(self.url_default_functions, app.url_default_functions)", ""]], [["    extend(self.url_value_preprocessors, app.url_value_preprocessors)", ""]], [["    extend(self.template_context_processors, app.template_context_processors)", ""]]], "questions": [{"q": "A bug ate a line of Blueprint._merge_blueprint_funcs(). Which one goes back?", "code": "    for endpoint, func in self.view_functions.items():\n        ????????\n", "options": ["self.match_request()", "level = logger.getEffectiveLevel()", "rv = handler(error, endpoint, values)", "app.view_functions[endpoint] = func"], "answer": 3, "why": "It's line 400 of src/flask/sansio/blueprints.py."}, {"q": "Which of these does Blueprint._merge_blueprint_funcs() call?", "code": null, "options": ["__import__()", "extend()", "partition()", "from_object()"], "answer": 1, "why": "extend() is in there. The others never appear in it."}, {"q": "What does Blueprint._merge_blueprint_funcs() take in?", "code": null, "options": ["(loader)", "(obj, **kwargs)", "(app, name)", "(endpoint, values)"], "answer": 2, "why": "Blueprint._merge_blueprint_funcs(app, name)"}]}]}, {"file": "src/flask/app.py", "functions": [{"name": "Flask.handle_exception", "numbers": [916, 917, 948, 949, 950, 951, 952, 953, 954, 955, 956, 957, 958, 959, 960, 961, 962, 963, 964, 965, 966, 967, 968, 969, 970, 971], "lines": [[["def", "k"], [" ", ""], ["handle_exception", "d"], ["(self, ctx: AppContext, e: Exception) -> Response:", ""]], [["    ", ""], ["\"\"\"Handle an exception that did not have an error handler", "s"]], [["    exc_info = sys.exc_info()", ""]], [["    got_request_exception.send(self, _async_wrapper=self.ensure_sync, exception=e)", ""]], [["    propagate = self.config[", ""], ["\"PROPAGATE_EXCEPTIONS\"", "s"], ["]", ""]], [], [["    ", ""], ["if", "k"], [" propagate ", ""], ["is", "k"], [" ", ""], ["None", "k"], [":", ""]], [["        propagate = self.testing ", ""], ["or", "k"], [" self.debug", ""]], [], [["    ", ""], ["if", "k"], [" propagate:", ""]], [["        ", ""], ["# Re-raise if called with an active exception, otherwise", "c"]], [["        ", ""], ["# raise the passed in exception.", "c"]], [["        ", ""], ["if", "k"], [" exc_info[", ""], ["1", "n"], ["] ", ""], ["is", "k"], [" e:", ""]], [["            ", ""], ["raise", "k"]], [], [["        ", ""], ["raise", "k"], [" e", ""]], [], [["    self.log_exception(ctx, exc_info)", ""]], [["    server_error: InternalServerError | ft.ResponseReturnValue", ""]], [["    server_error = InternalServerError(original_exception=e)", ""]], [["    handler = self._find_error_handler(server_error, ctx.request.blueprints)", ""]], [], [["    ", ""], ["if", "k"], [" handler ", ""], ["is", "k"], [" ", ""], ["not", "k"], [" ", ""], ["None", "k"], [":", ""]], [["        server_error = self.ensure_sync(handler)(server_error)", ""]], [], [["    ", ""], ["return", "k"], [" self.finalize_request(ctx, server_error, from_error_handler=", ""], ["True", "k"], [")", ""]]], "questions": [{"q": "What does Flask.handle_exception() take in?", "code": null, "options": ["(ctx, e)", "(request, key)", "(filename)", "(app, session)"], "answer": 0, "why": "Flask.handle_exception(ctx, e)"}]}, {"name": "Flask.wsgi_app", "numbers": [1627, 1628, 1629, 1630, 1653, 1654, 1655, 1656, 1657, 1658, 1659, 1660, 1661, 1662, 1663, 1664, 1665, 1666, 1667, 1668, 1669, 1670, 1671, 1672, 1673, 1674, 1675, 1676, 1677], "lines": [[["def", "k"], [" ", ""], ["wsgi_app", "d"], ["(", ""]], [["    self, environ: WSGIEnvironment, start_response: StartResponse", ""]], [[") -> cabc.Iterable[bytes]:", ""]], [["    ", ""], ["\"\"\"The actual WSGI application. This is not implemented in", "s"]], [["    ctx = self.request_context(environ)", ""]], [["    error: BaseException | ", ""], ["None", "k"], [" = ", ""], ["None", "k"]], [["    ", ""], ["try", "k"], [":", ""]], [["        ", ""], ["try", "k"], [":", ""]], [["            ctx.push()", ""]], [["            response = self.full_dispatch_request(ctx)", ""]], [["        ", ""], ["except", "k"], [" Exception ", ""], ["as", "k"], [" e:", ""]], [["            error = e", ""]], [["            response = self.handle_exception(ctx, e)", ""]], [["        ", ""], ["except", "k"], [":", ""]], [["            error = sys.exc_info()[", ""], ["1", "n"], ["]", ""]], [["            ", ""], ["raise", "k"]], [["        ", ""], ["return", "k"], [" response(environ, start_response)", ""]], [["    ", ""], ["finally", "k"], [":", ""]], [["        ", ""], ["if", "k"], [" ", ""], ["\"werkzeug.debug.preserve_context\"", "s"], [" ", ""], ["in", "k"], [" environ:", ""]], [["            environ[", ""], ["\"werkzeug.debug.preserve_context\"", "s"], ["](ctx)", ""]], [], [["        ", ""], ["if", "k"], [" (", ""]], [["            error ", ""], ["is", "k"], [" ", ""], ["not", "k"], [" ", ""], ["None", "k"]], [["            ", ""], ["and", "k"], [" self.should_ignore_error ", ""], ["is", "k"], [" ", ""], ["not", "k"], [" ", ""], ["None", "k"]], [["            ", ""], ["and", "k"], [" self.should_ignore_error(error)", ""]], [["        ):", ""]], [["            error = ", ""], ["None", "k"]], [], [["        ctx.pop(error)", ""]]], "questions": [{"q": "Which of these does Flask.wsgi_app() call?", "code": null, "options": ["should_ignore_error()", "add_app_template_filter()", "parse_args()", "route()"], "answer": 0, "why": "should_ignore_error() is in there. The others never appear in it."}]}, {"name": "Flask.create_jinja_environment", "numbers": [467, 468, 479, 480, 481, 482, 483, 484, 485, 486, 487, 488, 489, 490, 491, 492, 493, 494, 495, 496, 497, 498, 499, 500, 501, 502, 503, 504, 505], "lines": [[["def", "k"], [" ", ""], ["create_jinja_environment", "d"], ["(self) -> Environment:", ""]], [["    ", ""], ["\"\"\"Create the Jinja environment based on :attr:`jinja_options`", "s"]], [["    options = dict(self.jinja_options)", ""]], [], [["    ", ""], ["if", "k"], [" ", ""], ["\"autoescape\"", "s"], [" ", ""], ["not", "k"], [" ", ""], ["in", "k"], [" options:", ""]], [["        options[", ""], ["\"autoescape\"", "s"], ["] = self.select_jinja_autoescape", ""]], [], [["    ", ""], ["if", "k"], [" ", ""], ["\"auto_reload\"", "s"], [" ", ""], ["not", "k"], [" ", ""], ["in", "k"], [" options:", ""]], [["        auto_reload = self.config[", ""], ["\"TEMPLATES_AUTO_RELOAD\"", "s"], ["]", ""]], [], [["        ", ""], ["if", "k"], [" auto_reload ", ""], ["is", "k"], [" ", ""], ["None", "k"], [":", ""]], [["            auto_reload = self.debug", ""]], [], [["        options[", ""], ["\"auto_reload\"", "s"], ["] = auto_reload", ""]], [], [["    rv = self.jinja_environment(self, **options)", ""]], [["    rv.globals.update(", ""]], [["        url_for=self.url_for,", ""]], [["        get_flashed_messages=get_flashed_messages,", ""]], [["        config=self.config,", ""]], [["        ", ""], ["# request, session and g are normally added with the", "c"]], [["        ", ""], ["# context processor for efficiency reasons but for imported", "c"]], [["        ", ""], ["# templates we also want the proxies in there.", "c"]], [["        request=request,", ""]], [["        session=session,", ""]], [["        g=g,", ""]], [["    )", ""]], [["    rv.policies[", ""], ["\"json.dumps_function\"", "s"], ["] = self.json.dumps", ""]], [["    ", ""], ["return", "k"], [" rv", ""]]], "questions": [{"q": "What does Flask.create_jinja_environment() take in?", "code": null, "options": ["(source, **context)", "(ctx, args)", "(*args)", "()"], "answer": 3, "why": "Flask.create_jinja_environment()"}, {"q": "Which of these does Flask.create_jinja_environment() call?", "code": null, "options": ["tag_class()", "get_source()", "update()", "version()"], "answer": 2, "why": "update() is in there. The others never appear in it."}, {"q": "A bug ate a line of Flask.create_jinja_environment(). Which one goes back?", "code": "        if auto_reload is None:\n            ????????\n", "options": ["flashes = app_ctx._flashes", "auto_reload = self.debug", "methods = set()", "self._new_contexts: list[t.ContextManager[t.Any]] = []"], "answer": 1, "why": "It's line 488 of src/flask/app.py."}]}]}]}</script>
+<script>
+'use strict';
+const DATA = JSON.parse(document.getElementById('data').textContent);
+const $ = (id) => document.getElementById(id);
+const canvas = $('c'), ctx = canvas.getContext('2d');
+
+// ---- sizes and physics (pixels, seconds) ----
+const FONT = 22, ROW = 58, PAD = 3;                    // PAD: empty characters left and right of the code
+const HERO = { w: 22, h: 30 }, SPEED = 300, GRAVITY = 1900, JUMP = 640, STEP = 1 / 120;
+const FALL = 6.5 * ROW;                                // a longer fall costs a heart
+const COLOURS = { '': '#d5dbe8', k: '#ff8b7e', s: '#9ddb7c', c: '#7d89a1', n: '#7cc7ff', d: '#ffcf4a' };
+const FACE = 'ui-monospace, "Cascadia Code", Consolas, Menlo, monospace';
+ctx.font = `${FONT}px ${FACE}`;
+const CH = ctx.measureText('M').width;
+
+let G = null;                 // the level being played
+let paused = true;
+const keys = { left: false, right: false, jump: false, down: false };
+let jumpWanted = 0, dropWanted = 0;
+
+// ---- small helpers ----
+function el(tag, text, props = {}) { const e = Object.assign(document.createElement(tag), props); if (text != null) e.textContent = text; return e; }
+function show(...nodes) { $('card').replaceChildren(...nodes); $('screen').hidden = false; $('screen').scrollTop = 0; paused = true; releaseKeys(); }
+function hide() { $('screen').hidden = true; paused = false; canvas.focus?.(); }
+function releaseKeys() { keys.left = keys.right = keys.jump = keys.down = false; jumpWanted = dropWanted = 0; }
+const store = {
+  key: 'repo-to-game:' + DATA.title,
+  read() { try { return JSON.parse(localStorage.getItem(this.key)) || {}; } catch { return {}; } },
+  save(file, rank) { try { const all = this.read(); if (!all[file] || rank < all[file]) { all[file] = rank; localStorage.setItem(this.key, JSON.stringify(all)); } } catch { /* private mode */ } },
+};
+let audio = null, muted = false;
+function beep(from, to = from, time = 0.09, type = 'square') {
+  if (muted) return;
+  try {
+    audio ??= new AudioContext();
+    const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime;
+    o.type = type; o.frequency.setValueAtTime(from, t); o.frequency.exponentialRampToValueAtTime(to, t + time);
+    g.gain.setValueAtTime(0.04, t); g.gain.exponentialRampToValueAtTime(0.0001, t + time);
+    o.connect(g).connect(audio.destination); o.start(t); o.stop(t + time);
+  } catch { /* no sound here */ }
+}
+// Same level, same bugs and stars every time.
+function dice(seed) { return () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; }; }
+
+// ---- building a level: every line of code is a platform ----
+function start(index) {
+  const level = DATA.levels[index], roll = dice(index + 7);
+  const longest = Math.max(30, ...level.functions.flatMap((f) => f.lines.map((l) => l.reduce((n, s) => n + s[0].length, 0))));
+  const width = (longest + PAD * 2) * CH;
+  const rows = [], bugs = [], stars = [];
+  let y = 200;
+  for (const f of level.functions) {
+    let blank = false;
+    f.lines.forEach((spans, i) => {
+      const text = spans.map((s) => s[0]).join(''), wasBlank = blank;
+      blank = !text.trim();
+      if (!(blank && wasBlank)) y += ROW;                 // ten blank lines are one gap
+      if (blank) return;
+      const indent = text.length - text.trimStart().length;
+      // The first line is a floor from wall to wall, so nobody falls past a function.
+      const row = { y, x: i ? (PAD + indent) * CH : 0, end: i ? (PAD + text.length) * CH : width, spans, number: f.numbers[i], func: f };
+      rows.push(row);
+      const wide = row.end - row.x > 9 * CH;
+      if (i > 1 && wide && (/\b(TODO|FIXME|XXX|HACK)\b/.test(text) || roll() < 0.2)) {
+        bugs.push({ x: (row.x + row.end) / 2, y, row, dir: roll() < 0.5 ? -1 : 1, speed: 45 + roll() * 45, dead: 0 });
+      } else if (i > 0 && roll() < 0.6) {
+        stars.push({ x: row.end - CH * (0.5 + Math.floor(roll() * Math.min(5, text.trim().length))), y: y - 16, got: false });
+      }
+    });
+    y += ROW * 1.6;
+    rows.push({ y, x: 0, end: width, gate: f, open: false, asked: 0, func: f, boss: f === level.functions.at(-1) });
+    y += ROW * 0.6;
+  }
+  G = { index, level, width, height: y + 300, rows, bugs, stars, hearts: 3, got: 0, squashed: 0, mistakes: 0, time: 0, safe: 0, shake: 0, sparks: [],
+        hero: { x: (PAD + 7) * CH, y: 200 + ROW - HERO.h, vx: 0, vy: 0, ground: rows[0], face: 1, coyote: 0, top: 0 }, cam: { x: 0, y: 0 } };
+  camera(1);
+  $('hud').hidden = $('pad').hidden = false;
+  hud(); hide();
+}
+
+function hud() {
+  $('hearts').textContent = '\u2665'.repeat(G.hearts) + '\u2661'.repeat(3 - G.hearts);
+  $('stars').textContent = `\u2605 ${G.got}/${G.stars.length}`;
+}
+
+// ---- one small step of time ----
+function step(dt) {
+  const h = G.hero;
+  G.time += dt; G.safe = Math.max(0, G.safe - dt); G.shake = Math.max(0, G.shake - dt);
+  const want = (keys.right - keys.left) * SPEED;
+  h.vx += (want - h.vx) * Math.min(1, dt * (h.ground ? 16 : 9));
+  if (keys.right !== keys.left) h.face = keys.right ? 1 : -1;
+  h.x = Math.max(0, Math.min(G.width - HERO.w, h.x + h.vx * dt));
+
+  h.coyote = h.ground ? 0.09 : Math.max(0, h.coyote - dt);
+  jumpWanted = Math.max(0, jumpWanted - dt);
+  if (jumpWanted && h.coyote) { h.vy = -JUMP; h.ground = null; h.coyote = jumpWanted = 0; beep(260, 520); }
+  dropWanted = Math.max(0, dropWanted - dt);
+  if (dropWanted && h.ground) { h.top = h.y; h.y += 2; h.ground = null; h.coyote = dropWanted = 0; beep(300, 200, 0.05); }
+  if (!keys.jump && h.vy < -260) h.vy = -260;            // let go early, jump lower
+  h.vy = Math.min(900, h.vy + GRAVITY * dt);
+
+  const before = h.y + HERO.h, after = before + h.vy * dt;
+  h.y += h.vy * dt;
+  h.top = h.ground ? h.y : Math.min(h.top, h.y);          // the highest point of this fall
+  h.ground = null;
+  if (h.vy >= 0) {
+    for (const r of G.rows) {                             // platforms only stop you from above
+      if (r.open || before > r.y + 0.01 || after < r.y || h.x + HERO.w <= r.x || h.x >= r.end) continue;
+      h.y = r.y - HERO.h; h.vy = 0; h.ground = r;
+      if (h.y - h.top > FALL) { h.top = h.y; hurt(0, 'That fall was too long.'); if (!G.hearts) return; h.ground = r; h.vy = 0; h.y = r.y - HERO.h; }
+      h.top = h.y;
+      if (r.gate) { ask(r); return; }
+      break;
+    }
+  }
+
+  for (const s of G.stars) {
+    if (!s.got && Math.abs(s.x - h.x - HERO.w / 2) < 24 && Math.abs(s.y - h.y - HERO.h / 2) < 30) { s.got = true; G.got++; sparks(s.x, s.y, '#ffcf4a'); beep(880, 1320, 0.07, 'sine'); hud(); }
+  }
+  for (const b of G.bugs) {
+    if (b.dead) { b.dead += dt; continue; }
+    b.x += b.dir * b.speed * dt;
+    if (b.x < b.row.x + 14) b.dir = 1; else if (b.x > b.row.end - 14) b.dir = -1;
+    if (Math.abs(b.x - h.x - HERO.w / 2) > 24 || h.y + HERO.h < b.y - 18 || h.y > b.y) continue;
+    if (h.vy > 60 && h.y + HERO.h < b.y - 2) { b.dead = dt; h.vy = -430; G.squashed++; sparks(b.x, b.y - 8, '#ff6470'); beep(190, 90, 0.12); }
+    else hurt(h.x + HERO.w / 2 < b.x ? -1 : 1);
+  }
+  for (const p of G.sparks) { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 700 * dt; p.life -= dt; }
+  G.sparks = G.sparks.filter((p) => p.life > 0);
+  const near = G.rows.find((r) => r.y >= h.y + HERO.h - 1);
+  if (near) { const t = near.gate ? `${G.level.file}  ${near.func.name}()` : `${G.level.file}:${near.number}  ${near.func.name}()`; if ($('where').textContent !== t) $('where').textContent = t; }
+}
+
+function sparks(x, y, colour) { for (let i = 0; i < 12; i++) G.sparks.push({ x, y, colour, vx: Math.cos(i) * 170, vy: -130 + Math.sin(i * 2) * 130, life: 0.5 }); }
+
+function hurt(push, why = 'A bug got you.') {
+  if (G.safe) return;
+  G.hearts--; G.safe = 1.4; G.shake = 0.25; beep(170, 70, 0.22, 'sawtooth'); hud();
+  G.hero.vx = push * 420; G.hero.vy = -330;
+  if (!G.hearts) lost(why);
+}
+
+// ---- doors ----
+function ask(row) {
+  const { questions } = row.gate, item = questions[row.asked];
+  const title = row.boss ? `BOSS  ${'\u25a0'.repeat(questions.length - row.asked)}${'\u25a1'.repeat(row.asked)}` : 'LOCKED DOOR';
+  const note = el('div', 'Press the number, or click.', { className: 'note' });
+  const list = el('div', null, { className: 'list' });
+  const nodes = [el('p', title), el('h2', item.q)];
+  if (item.code) nodes.push(el('pre', item.code));
+  item.options.forEach((option, i) => {
+    const b = el('button', `${i + 1}  ${option}`);
+    b.onclick = () => {
+      if (list.dataset.done) return;
+      if (i !== item.answer) {
+        b.disabled = true; b.classList.add('wrong'); G.hearts--; G.mistakes++; hud(); beep(170, 70, 0.22, 'sawtooth');
+        note.textContent = 'Not that one. Look at the code again or try another.';
+        if (!G.hearts) lost(`It was: ${item.options[item.answer]}`);
+        return;
+      }
+      list.dataset.done = '1'; b.classList.add('right'); beep(520, 1040, 0.16, 'sine');
+      for (const other of list.children) if (other !== b) other.disabled = true;
+      note.textContent = item.why;
+      const next = el('button', 'Go on  \u21b5'); next.dataset.go = '1'; next.style.marginTop = '14px';
+      next.onclick = () => {
+        row.asked++;
+        if (row.asked < questions.length) return ask(row);
+        row.open = true; hide(); G.shake = 0.15; sparks(G.hero.x, G.hero.y + HERO.h, '#58d68d');
+        if (row.boss) won();
+      };
+      $('card').append(next); next.focus();
+    };
+    list.append(b);
+  });
+  const look = el('button', 'Look at the code (costs 1 star)');
+  look.disabled = !G.got; look.style.marginTop = '14px';
+  look.onclick = () => {
+    G.got--; hud(); look.remove();
+    // The missing line stays hidden, or the answer would be on screen.
+    const hidden = item.code ? item.options[item.answer] : null;
+    const text = row.func.lines.map((l) => l.map((s) => s[0]).join('')).map((l) => (l.trim() === hidden ? l.replace(hidden, '????????') : l)).join('\n');
+    note.before(el('pre', text));
+  };
+  show(...nodes, list, look, note);
+}
+
+// ---- screens ----
+function rank() { const missed = 3 - G.hearts; return missed === 0 && G.got >= G.stars.length * 0.6 ? 'A' : missed <= 1 ? 'B' : 'C'; }
+
+function won() {
+  const r = rank(); store.save(G.level.file, r); beep(660, 1320, 0.35, 'sine');
+  const last = G.index === DATA.levels.length - 1;
+  const list = el('div', null, { className: 'list' });
+  list.append(el('button', last ? 'Back to the menu' : 'Next level  \u21b5', { onclick: () => (last ? menu() : start(G.index + 1)) }));
+  list.append(el('button', 'Play it again', { onclick: () => start(G.index) }));
+  list.firstChild.dataset.go = '1';
+  show(el('h1', `${G.level.file} cleared`), el('p', `Rank ${r}. ${G.got} of ${G.stars.length} stars, ${G.squashed} bugs squashed, ${G.mistakes} wrong answers, ${Math.round(G.time)} seconds.`),
+    el('p', r === 'A' ? 'You know this file now.' : 'For rank A: lose no hearts and keep 6 of every 10 stars.'), list);
+}
+
+function lost(why) {
+  const list = el('div', null, { className: 'list' });
+  list.append(el('button', 'Try again  \u21b5', { onclick: () => start(G.index) }), el('button', 'Menu', { onclick: menu }));
+  list.firstChild.dataset.go = '1';
+  show(el('h1', 'Out of hearts'), el('p', why), list);
+}
+
+function menu() {
+  G = null; $('hud').hidden = $('pad').hidden = true;
+  const best = store.read(), list = el('div', null, { className: 'list' });
+  DATA.levels.forEach((level, i) => {
+    const b = el('button', null, { className: 'level', onclick: () => start(i) });
+    b.append(el('span', `${i + 1}  ${level.file}`), el('span', best[level.file] ? `rank ${best[level.file]}` : `${level.functions.length} door${level.functions.length > 1 ? 's' : ''}`));
+    list.append(b);
+  });
+  const how = el('p', null, { className: 'keys' });
+  how.append(el('kbd', '\u2190 \u2192'), ' run  ', el('kbd', 'space'), ' jump  ', el('kbd', '\u2193'), ' drop through a line. Land on bugs to squash them. A fall of more than 6 lines hurts. Read as you go: every door asks about the function above it.');
+  show(el('h1', DATA.title), how, list);
+}
+
+// ---- drawing ----
+function camera(ease) {
+  const vw = innerWidth, vh = innerHeight, h = G.hero;
+  const x = G.width < vw ? (G.width - vw) / 2 : Math.max(0, Math.min(G.width - vw, h.x - vw / 2));
+  G.cam.x += (x - G.cam.x) * ease; G.cam.y += (h.y - vh * 0.42 - G.cam.y) * ease;
+}
+
+function draw() {
+  const ratio = devicePixelRatio || 1, vw = innerWidth, vh = innerHeight;
+  if (canvas.width !== Math.round(vw * ratio) || canvas.height !== Math.round(vh * ratio)) { canvas.width = Math.round(vw * ratio); canvas.height = Math.round(vh * ratio); canvas.style.width = vw + 'px'; canvas.style.height = vh + 'px'; }
+  ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+  ctx.fillStyle = '#10131c'; ctx.fillRect(0, 0, vw, vh);
+  if (!G) return;
+  const shake = G.shake ? Math.sin(G.time * 90) * 5 : 0;
+  ctx.translate(-G.cam.x + shake, -G.cam.y);
+  ctx.fillStyle = '#0b0d14'; ctx.fillRect(-4000, G.cam.y, 4000, vh); ctx.fillRect(G.width, G.cam.y, 4000, vh);
+  ctx.textBaseline = 'top';
+  for (const r of G.rows) {
+    if (r.y < G.cam.y - ROW || r.y > G.cam.y + vh + ROW) continue;
+    if (r.gate) { gate(r); continue; }
+    ctx.fillStyle = '#1a2030'; ctx.fillRect(r.x, r.y, r.end - r.x, FONT + 9);
+    ctx.fillStyle = '#39445c'; ctx.fillRect(r.x, r.y, r.end - r.x, 2);
+    ctx.font = `${FONT}px ${FACE}`;
+    let x = PAD * CH;
+    for (const [text, kind] of r.spans) { ctx.fillStyle = COLOURS[kind]; ctx.fillText(text, x, r.y + 6); x += text.length * CH; }
+    ctx.font = `13px ${FACE}`; ctx.fillStyle = '#4d5870'; ctx.textAlign = 'right'; ctx.fillText(r.number, -10, r.y + 9); ctx.textAlign = 'left';
+  }
+  for (const s of G.stars) if (!s.got) star(s.x, s.y + Math.sin(G.time * 3 + s.x) * 3);
+  for (const b of G.bugs) if (!b.dead || b.dead < 0.3) bug(b);
+  if (!G.safe || Math.floor(G.time * 14) % 2) hero();
+  for (const p of G.sparks) { ctx.globalAlpha = Math.max(0, p.life * 2); ctx.fillStyle = p.colour; ctx.fillRect(p.x - 3, p.y - 3, 6, 6); }
+  ctx.globalAlpha = 1;
+}
+
+function gate(r) {
+  const colour = r.open ? '#2f5d45' : r.boss ? '#ff6470' : '#ffcf4a';
+  ctx.fillStyle = colour;
+  if (r.open) { ctx.fillRect(0, r.y, 40, 10); ctx.fillRect(G.width - 40, r.y, 40, 10); return; }
+  for (let x = 0; x < G.width; x += 28) ctx.fillRect(x, r.y, 18, 10);
+  ctx.font = `15px ${FACE}`; ctx.textAlign = 'center';
+  ctx.fillText(r.boss ? `BOSS: ${r.func.name}()` : `door: ${r.func.name}()`, Math.min(G.width / 2, G.cam.x + innerWidth / 2), r.y + 18);
+  ctx.textAlign = 'left';
+}
+
+function star(x, y) {
+  ctx.fillStyle = '#ffcf4a'; ctx.beginPath();
+  for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, d = i % 2 ? 4.5 : 10; ctx.lineTo(x + Math.cos(a) * d, y + Math.sin(a) * d); }
+  ctx.fill();
+}
+
+function bug(b) {
+  const flat = b.dead ? 0.25 : 1;
+  ctx.save(); ctx.translate(b.x, b.y); ctx.scale(b.dir, flat);
+  ctx.strokeStyle = '#ff6470'; ctx.lineWidth = 2; const leg = Math.sin(G.time * 18) * 2;
+  for (const x of [-7, 0, 7]) { ctx.beginPath(); ctx.moveTo(x, -6); ctx.lineTo(x + leg, 0); ctx.stroke(); }
+  ctx.fillStyle = '#ff6470'; ctx.beginPath(); ctx.ellipse(0, -10, 14, 9, 0, 0, 7); ctx.fill();
+  ctx.fillStyle = '#7a1f2b'; ctx.fillRect(-1, -19, 2, 17);
+  ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(9, -12, 3.5, 0, 7); ctx.fill(); ctx.fillStyle = '#10131c'; ctx.beginPath(); ctx.arc(10, -12, 1.6, 0, 7); ctx.fill();
+  ctx.restore();
+}
+
+function hero() {                                         // a little terminal window with legs
+  const h = G.hero, run = h.ground && Math.abs(h.vx) > 30 ? Math.sin(G.time * 22) * 5 : 0;
+  ctx.fillStyle = !h.ground && h.y - h.top > FALL ? '#ff6470' : '#6cb6ff';   // red: this landing will hurt
+  ctx.fillRect(h.x + 4 + run * 0.6, h.y + 23, 5, 7); ctx.fillRect(h.x + 13 - run * 0.6, h.y + 23, 5, 7);
+  ctx.beginPath(); ctx.roundRect(h.x - 2, h.y, 26, 24, 6); ctx.fill();
+  ctx.fillStyle = '#10131c'; ctx.beginPath(); ctx.roundRect(h.x + 1, h.y + 4, 20, 15, 3); ctx.fill();
+  ctx.fillStyle = '#58d68d'; const eye = h.x + 6 + h.face * 2; ctx.fillRect(eye, h.y + 8, 3, 7); ctx.fillRect(eye + 7, h.y + 8, 3, 7);
+}
+
+// ---- loop ----
+let last = 0, left = 0;
+function frame(now) {
+  left += Math.min(0.1, (now - last) / 1000 || 0); last = now;
+  while (left >= STEP) { if (!paused && G) step(STEP); left -= STEP; }
+  if (G && !paused) camera(0.12);
+  draw(); requestAnimationFrame(frame);
+}
+
+// ---- input ----
+const MAP = { ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right', Space: 'jump', ArrowUp: 'jump', KeyW: 'jump', ArrowDown: 'down', KeyS: 'down' };
+function press(key) { if (key === 'jump' && !keys.jump) jumpWanted = 0.12; if (key === 'down' && !keys.down) dropWanted = 0.12; keys[key] = true; }
+addEventListener('keydown', (e) => {
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if (paused) {
+    const go = document.querySelector('#card [data-go]');
+    if (/^[1-9]$/.test(e.key)) document.querySelectorAll('#card .list button')[e.key - 1]?.click();
+    else if (e.key === 'Enter' && go && document.activeElement !== go && !e.repeat) go.click();
+    return;
+  }
+  if (e.code === 'Escape') return menu();
+  if (MAP[e.code]) { e.preventDefault(); if (!e.repeat) press(MAP[e.code]); }
+});
+addEventListener('keyup', (e) => { if (MAP[e.code]) keys[MAP[e.code]] = false; });
+addEventListener('blur', releaseKeys);
+for (const b of document.querySelectorAll('#pad button')) {
+  b.onpointerdown = (e) => { e.preventDefault(); if (!paused) press(b.dataset.key); };
+  b.onpointerup = b.onpointercancel = b.onpointerleave = () => { keys[b.dataset.key] = false; };
+  b.oncontextmenu = (e) => e.preventDefault();
+}
+$('menu').onclick = menu;
+$('sound').onclick = () => { muted = !muted; $('sound').textContent = muted ? 'muted' : 'sound'; $('sound').blur(); };
+
+document.title = `${DATA.title} · repo-to-game`;
+menu(); requestAnimationFrame(frame);
+</script>
+</body>
+</html>

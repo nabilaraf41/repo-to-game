@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>repo-to-game</title>
+<style>
+:root { --bg:#10131c; --panel:#191e2b; --line:#2c3447; --ink:#e8ecf5; --dim:#8e99b0; --gold:#ffcf4a; --red:#ff6470; --green:#58d68d; --blue:#6cb6ff; }
+* { box-sizing:border-box; }
+html, body { margin:0; height:100%; overflow:hidden; background:var(--bg); color:var(--ink); font:16px/1.5 ui-monospace, "Cascadia Code", Consolas, Menlo, monospace; }
+canvas { display:block; position:fixed; inset:0; touch-action:none; }
+button { font:inherit; color:inherit; background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:12px 16px; cursor:pointer; text-align:left; }
+button:hover:not(:disabled), button:focus-visible { border-color:var(--gold); outline:none; }
+button:disabled { opacity:.45; cursor:default; }
+#hud { position:fixed; inset:0 0 auto; display:flex; gap:18px; align-items:center; padding:10px 16px; background:linear-gradient(#10131cf2,#10131c00); pointer-events:none; }
+#hud button { pointer-events:auto; padding:4px 12px; }
+#hud .where { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--dim); }
+#hearts { color:var(--red); letter-spacing:3px; } #stars { color:var(--gold); }
+.screen { position:fixed; inset:0; display:flex; align-items:safe center; justify-content:center; padding:20px; background:#0a0c12cc; overflow:auto; }
+.card { width:min(680px,100%); background:var(--bg); border:1px solid var(--line); border-radius:16px; padding:26px; }
+.card h1, .card h2 { margin:0 0 6px; line-height:1.25; overflow-wrap:anywhere; } .card h2 { font-size:20px; white-space:pre-line; }
+.card p { margin:0 0 16px; color:var(--dim); }
+.card pre { background:var(--panel); border-radius:10px; padding:14px; overflow:auto; margin:12px 0; font-size:14px; }
+.list { display:grid; gap:10px; margin-top:14px; } .list button { width:100%; overflow-wrap:anywhere; }
+.level { display:flex; justify-content:space-between; gap:12px; } .level span:last-child { color:var(--gold); white-space:nowrap; }
+.right { border-color:var(--green)!important; opacity:1!important; } .wrong { border-color:var(--red)!important; }
+.note { min-height:24px; margin-top:14px; color:var(--dim); }
+.keys { font-size:14px; } kbd { background:var(--panel); border:1px solid var(--line); border-radius:5px; padding:1px 7px; color:var(--ink); }
+#pad { position:fixed; inset:auto 0 0; display:none; justify-content:space-between; padding:16px 16px calc(16px + env(safe-area-inset-bottom)); pointer-events:none; }
+#pad button { pointer-events:auto; width:68px; height:68px; text-align:center; font-size:24px; background:#191e2bcc; touch-action:none; user-select:none; -webkit-user-select:none; }
+#pad div { display:flex; gap:12px; }
+@media (pointer:coarse) { #pad { display:flex; } }
+[hidden] { display:none!important; }
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="Game"></canvas>
+<div id="hud" hidden>
+  <span id="hearts"></span><span id="stars"></span><span class="where" id="where"></span>
+  <button id="sound" aria-label="Sound">sound</button><button id="menu">menu</button>
+</div>
+<div id="pad" hidden><div><button data-key="left" aria-label="Left">&larr;</button><button data-key="right" aria-label="Right">&rarr;</button></div><div><button data-key="down" aria-label="Drop down">&darr;</button><button data-key="jump" aria-label="Jump">&uarr;</button></div></div>
+<div class="screen" id="screen"><div class="card" id="card" role="dialog" aria-live="polite"></div></div>
+<script id="data" type="application/json">{"title": "requests", "levels": [{"file": "src/requests/structures.py", "functions": [{"name": "LookupDict.__getattr__", "numbers": [108, 109, 110, 111, 112, 113, 114, 115, 116], "lines": [[["def", "k"], [" ", ""], ["__getattr__", "d"], ["(self, key: str) -> _VT | ", ""], ["None", "k"], [":", ""]], [["    ", ""], ["# We need this for type checkers to infer typing", "c"]], [["    ", ""], ["# on attribute access with status_codes.py", "c"]], [["    ", ""], ["if", "k"], [" key ", ""], ["in", "k"], [" self.__dict__:", ""]], [["        ", ""], ["return", "k"], [" self.__dict__[key]", ""]], [["    ", ""], ["else", "k"], [":", ""]], [["        ", ""], ["raise", "k"], [" AttributeError(", ""]], [["            ", ""], ["f\"'", "s"], ["{type(self).__name__}", ""], ["' object has no attribute '", "s"], ["{key}", ""], ["'\"", "s"]], [["        )", ""]]], "questions": [{"q": "What does LookupDict.__getattr__() take in?", "code": null, "options": ["(key)", "(request, verify, cert)", "(string_ip)", "()"], "answer": 0, "why": "LookupDict.__getattr__(key)"}]}, {"name": "CaseInsensitiveDict.__init__", "numbers": [49, 50, 51, 52, 53, 54, 55, 56, 57], "lines": [[["def", "k"], [" ", ""], ["__init__", "d"], ["(", ""]], [["    self,", ""]], [["    data: Mapping[str, _VT] | Iterable[tuple[str, _VT]] | ", ""], ["None", "k"], [" = ", ""], ["None", "k"], [",", ""]], [["    **kwargs: _VT,", ""]], [[") -> ", ""], ["None", "k"], [":", ""]], [["    self._store = OrderedDict()", ""]], [["    ", ""], ["if", "k"], [" data ", ""], ["is", "k"], [" ", ""], ["None", "k"], [":", ""]], [["        data = {}", ""]], [["    self.update(data, **kwargs)", ""]]], "questions": [{"q": "Which of these does CaseInsensitiveDict.__init__() call?", "code": null, "options": ["splitlines()", "OrderedDict()", "unquote()", "_is_prepared()"], "answer": 1, "why": "OrderedDict() is in there. The others never appear in it."}, {"q": "What does CaseInsensitiveDict.__init__() take in?", "code": null, "options": ["(request_hooks, session_hooks, dict_class)", "(url, **kwargs)", "(pool_connections, pool_maxsize, max_retries, pool_block)", "(data, **kwargs)"], "answer": 3, "why": "CaseInsensitiveDict.__init__(data, **kwargs)"}, {"q": "A bug ate a line of CaseInsensitiveDict.__init__(). Which one goes back?", "code": "    self._store = OrderedDict()\n    ????????\n        data = {}", "options": ["if self._thread_local.last_nonce:", "if data is None:", "if isinstance(string, builtin_str):", "if path is not None and path != cookie.path:"], "answer": 1, "why": "It's line 55 of src/requests/structures.py."}]}]}, {"file": "src/requests/api.py", "functions": [{"name": "get", "numbers": [74, 75, 76, 77, 86, 87], "lines": [[["def", "k"], [" ", ""], ["get", "d"], ["(", ""]], [["    url: _t.UriType, params: _t.ParamsType = ", ""], ["None", "k"], [", **kwargs: Unpack[_t.GetKwargs]", ""]], [[") -> Response:", ""]], [["    ", ""], ["r\"\"\"Sends a GET request.", "s"]], [], [["    ", ""], ["return", "k"], [" request(", ""], ["\"get\"", "s"], [", url, params=params, **kwargs)", ""]]], "questions": [{"q": "Which of these does get() call?", "code": null, "options": ["request()", "super()", "MockRequest()", "build_digest_header()"], "answer": 0, "why": "request() is in there. The others never appear in it."}]}, {"name": "post", "numbers": [117, 118, 119, 120, 121, 122, 123, 133, 134], "lines": [[["def", "k"], [" ", ""], ["post", "d"], ["(", ""]], [["    url: _t.UriType,", ""]], [["    data: _t.DataType = ", ""], ["None", "k"], [",", ""]], [["    json: _t.JsonType = ", ""], ["None", "k"], [",", ""]], [["    **kwargs: Unpack[_t.PostKwargs],", ""]], [[") -> Response:", ""]], [["    ", ""], ["r\"\"\"Sends a POST request.", "s"]], [], [["    ", ""], ["return", "k"], [" request(", ""], ["\"post\"", "s"], [", url, data=data, json=json, **kwargs)", ""]]], "questions": [{"q": "What can post() return?", "code": null, "options": ["chardet.detect(self.content)['encoding']", "quote(uri, safe=safe_without_percent)", "'utf-32-le'", "request('post', url, data=data, json=json, **kwargs)"], "answer": 3, "why": "return request('post', url, data=data, json=json, **kwargs)"}]}, {"name": "request", "numbers": [24, 25, 26, 27, 66, 67, 68, 69, 70, 71], "lines": [[["def", "k"], [" ", ""], ["request", "d"], ["(", ""]], [["    method: str, url: _t.UriType, **kwargs: Unpack[_t.RequestKwargs]", ""]], [[") -> Response:", ""]], [["    ", ""], ["\"\"\"Constructs and sends a :class:`Request \u003cRequest>`.", "s"]], [], [["    ", ""], ["# By using the 'with' statement we are sure the session is closed, thus we", "c"]], [["    ", ""], ["# avoid leaving sockets open which can trigger a ResourceWarning in some", "c"]], [["    ", ""], ["# cases, and look like a memory leak in others.", "c"]], [["    ", ""], ["with", "k"], [" sessions.Session() ", ""], ["as", "k"], [" session:", ""]], [["        ", ""], ["return", "k"], [" session.request(method=method, url=url, **kwargs)", ""]]], "questions": [{"q": "What can request() return?", "code": null, "options": ["super().set_cookie(cookie, *args, **kwargs)", "session.request(method=method, url=url, **kwargs)", "r.content", "changed_port or changed_scheme"], "answer": 1, "why": "return session.request(method=method, url=url, **kwargs)"}, {"q": "Which of these does request() call?", "code": null, "options": ["findall()", "lower()", "hasattr()", "Session()"], "answer": 3, "why": "Session() is in there. The others never appear in it."}, {"q": "What does request() take in?", "code": null, "options": ["(name)", "(url, **kwargs)", "(name, value)", "(method, url, **kwargs)"], "answer": 3, "why": "request(method, url, **kwargs)"}]}]}, {"file": "src/requests/auth.py", "functions": [{"name": "HTTPBasicAuth.__eq__", "numbers": [100, 101, 102, 103, 104, 105, 106], "lines": [[["def", "k"], [" ", ""], ["__eq__", "d"], ["(self, other: object) -> bool:", ""]], [["    ", ""], ["return", "k"], [" all(", ""]], [["        [", ""]], [["            self.username == getattr(other, ", ""], ["\"username\"", "s"], [", ", ""], ["None", "k"], ["),", ""]], [["            self.password == getattr(other, ", ""], ["\"password\"", "s"], [", ", ""], ["None", "k"], ["),", ""]], [["        ]", ""]], [["    )", ""]]], "questions": [{"q": "Which of these does HTTPBasicAuth.__eq__() call?", "code": null, "options": ["remove_cookie_by_name()", "Response()", "AttributeError()", "getattr()"], "answer": 3, "why": "getattr() is in there. The others never appear in it."}]}, {"name": "HTTPDigestAuth.init_per_thread_state", "numbers": [147, 148, 149, 150, 151, 152, 153, 154, 155], "lines": [[["def", "k"], [" ", ""], ["init_per_thread_state", "d"], ["(self) -> ", ""], ["None", "k"], [":", ""]], [["    ", ""], ["# Ensure state is initialized just once per-thread", "c"]], [["    ", ""], ["if", "k"], [" ", ""], ["not", "k"], [" hasattr(self._thread_local, ", ""], ["\"init\"", "s"], ["):", ""]], [["        self._thread_local.init = ", ""], ["True", "k"]], [["        self._thread_local.last_nonce = ", ""], ["\"\"", "s"]], [["        self._thread_local.nonce_count = ", ""], ["0", "n"]], [["        self._thread_local.chal = {}", ""]], [["        self._thread_local.pos = ", ""], ["None", "k"]], [["        self._thread_local.num_401_calls = ", ""], ["None", "k"]]], "questions": [{"q": "What does HTTPDigestAuth.init_per_thread_state() take in?", "code": null, "options": ["(uri)", "()", "(chunk_size, decode_unicode, delimiter)", "(header, header_part, header_validator_index)"], "answer": 1, "why": "HTTPDigestAuth.init_per_thread_state()"}]}, {"name": "HTTPDigestAuth.__call__", "numbers": [321, 322, 323, 324, 325, 326, 327, 328, 329, 330, 331, 332, 333, 334, 335, 336, 337, 338, 339, 340, 341, 342, 343], "lines": [[["def", "k"], [" ", ""], ["__call__", "d"], ["(self, r: PreparedRequest) -> PreparedRequest:", ""]], [["    ", ""], ["# Initialize per-thread state, if needed", "c"]], [["    self.init_per_thread_state()", ""]], [["    ", ""], ["# If we have a saved nonce, skip the 401", "c"]], [["    ", ""], ["if", "k"], [" self._thread_local.last_nonce:", ""]], [["        _digest_auth = self.build_digest_header(", ""]], [["            cast(str, r.method), cast(str, r.url)", ""]], [["        )", ""]], [["        ", ""], ["if", "k"], [" _digest_auth:", ""]], [["            r.headers[", ""], ["\"Authorization\"", "s"], ["] = _digest_auth", ""]], [["    ", ""], ["if", "k"], [" (tell := getattr(r.body, ", ""], ["\"tell\"", "s"], [", ", ""], ["None", "k"], [")) ", ""], ["is", "k"], [" ", ""], ["not", "k"], [" ", ""], ["None", "k"], [":", ""]], [["        self._thread_local.pos = tell()", ""]], [["    ", ""], ["else", "k"], [":", ""]], [["        ", ""], ["# In the case of HTTPDigestAuth being reused and the body of", "c"]], [["        ", ""], ["# the previous request was a file-like object, pos has the", "c"]], [["        ", ""], ["# file position of the previous body. Ensure it's set to", "c"]], [["        ", ""], ["# None.", "c"]], [["        self._thread_local.pos = ", ""], ["None", "k"]], [["    r.register_hook(", ""], ["\"response\"", "s"], [", self.handle_401)", ""]], [["    r.register_hook(", ""], ["\"response\"", "s"], [", self.handle_redirect)", ""]], [["    self._thread_local.num_401_calls = ", ""], ["1", "n"]], [], [["    ", ""], ["return", "k"], [" r", ""]]], "questions": [{"q": "What does HTTPDigestAuth.__call__() take in?", "code": null, "options": ["(r)", "(prepared_request, proxies)", "(url, data, json, **kwargs)", "(url, **kwargs)"], "answer": 0, "why": "HTTPDigestAuth.__call__(r)"}, {"q": "What can HTTPDigestAuth.__call__() return?", "code": null, "options": ["r", "domains", "'utf-16-le'", "self.request('PUT', url, data=data, **kwargs)"], "answer": 0, "why": "return r"}, {"q": "Which of these does HTTPDigestAuth.__call__() call?", "code": null, "options": ["register_hook()", "lower()", "_urllib3_request_context()", "KeyError()"], "answer": 0, "why": "register_hook() is in there. The others never appear in it."}]}]}, {"file": "src/requests/sessions.py", "functions": [{"name": "SessionRedirectMixin.rebuild_auth", "numbers": [309, 310, 311, 312, 316, 317, 318, 319, 320, 321, 322, 323, 324, 325, 326, 327, 328, 329, 330, 331, 332], "lines": [[["def", "k"], [" ", ""], ["rebuild_auth", "d"], ["(", ""]], [["    self, prepared_request: PreparedRequest, response: Response", ""]], [[") -> ", ""], ["None", "k"], [":", ""]], [["    ", ""], ["\"\"\"When being redirected we may want to strip authentication from the", "s"]], [["    original_request = response.request", ""]], [["    ", ""], ["assert", "k"], [" _is_prepared(original_request)", ""]], [["    ", ""], ["assert", "k"], [" _is_prepared(prepared_request)", ""]], [], [["    headers = prepared_request.headers", ""]], [["    original_url = original_request.url", ""]], [["    url = prepared_request.url", ""]], [], [["    ", ""], ["if", "k"], [" ", ""], ["\"Authorization\"", "s"], [" ", ""], ["in", "k"], [" headers ", ""], ["and", "k"], [" self.should_strip_auth(original_url, url):", ""]], [["        ", ""], ["# If we get redirected to a new host, we should strip out any", "c"]], [["        ", ""], ["# authentication headers.", "c"]], [["        ", ""], ["del", "k"], [" headers[", ""], ["\"Authorization\"", "s"], ["]", ""]], [], [["    ", ""], ["# .netrc might have more auth for us on our new host.", "c"]], [["    new_auth = get_netrc_auth(url) ", ""], ["if", "k"], [" self.trust_env ", ""], ["else", "k"], [" ", ""], ["None", "k"]], [["    ", ""], ["if", "k"], [" new_auth ", ""], ["is", "k"], [" ", ""], ["not", "k"], [" ", ""], ["None", "k"], [":", ""]], [["        prepared_request.prepare_auth(new_auth)", ""]]], "questions": [{"q": "What does SessionRedirectMixin.rebuild_auth() take in?", "code": null, "options": ["(url, data, **kwargs)", "(pool_connections, pool_maxsize, max_retries, pool_block)", "(url, new_scheme)", "(prepared_request, response)"], "answer": 3, "why": "SessionRedirectMixin.rebuild_auth(prepared_request, response)"}]}, {"name": "SessionRedirectMixin.rebuild_proxies", "numbers": [334, 335, 336, 337, 338, 339, 350, 351, 352, 353, 354, 355, 356, 357, 358, 359, 360, 361, 362, 363, 364, 365, 366, 367, 368], "lines": [[["def", "k"], [" ", ""], ["rebuild_proxies", "d"], ["(", ""]], [["    self,", ""]], [["    prepared_request: PreparedRequest,", ""]], [["    proxies: dict[str, str] | ", ""], ["None", "k"], [",", ""]], [[") -> dict[str, str]:", ""]], [["    ", ""], ["\"\"\"This method re-evaluates the proxy configuration by considering the", "s"]], [["    ", ""], ["assert", "k"], [" _is_prepared(prepared_request)", ""]], [["    headers = prepared_request.headers", ""]], [["    scheme = urlparse(prepared_request.url).scheme", ""]], [["    new_proxies = resolve_proxies(prepared_request, proxies, self.trust_env)", ""]], [], [["    ", ""], ["if", "k"], [" ", ""], ["\"Proxy-Authorization\"", "s"], [" ", ""], ["in", "k"], [" headers:", ""]], [["        ", ""], ["del", "k"], [" headers[", ""], ["\"Proxy-Authorization\"", "s"], ["]", ""]], [], [["    ", ""], ["try", "k"], [":", ""]], [["        username, password = get_auth_from_url(new_proxies[scheme])", ""]], [["    ", ""], ["except", "k"], [" KeyError:", ""]], [["        username, password = ", ""], ["None", "k"], [", ", ""], ["None", "k"]], [], [["    ", ""], ["# urllib3 handles proxy authorization for us in the standard adapter.", "c"]], [["    ", ""], ["# Avoid appending this to TLS tunneled requests where it may be leaked.", "c"]], [["    ", ""], ["if", "k"], [" ", ""], ["not", "k"], [" scheme.startswith(", ""], ["\"https\"", "s"], [") ", ""], ["and", "k"], [" username ", ""], ["and", "k"], [" password:", ""]], [["        headers[", ""], ["\"Proxy-Authorization\"", "s"], ["] = _basic_auth_str(username, password)", ""]], [], [["    ", ""], ["return", "k"], [" new_proxies", ""]]], "questions": [{"q": "Which function says this about itself?\n\u201cThis method re-evaluates the proxy configuration by considering the\u201d", "code": null, "options": ["SessionRedirectMixin.rebuild_proxies()", "morsel_to_cookie()", "RequestsCookieJar.copy()", "get_unicode_from_response()"], "answer": 0, "why": "That's the docstring of SessionRedirectMixin.rebuild_proxies()."}]}, {"name": "SessionRedirectMixin.should_strip_auth", "numbers": [154, 155, 156, 157, 158, 159, 160, 161, 162, 163, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 179, 180, 181, 182, 183, 184], "lines": [[["def", "k"], [" ", ""], ["should_strip_auth", "d"], ["(self, old_url: str, new_url: str) -> bool:", ""]], [["    ", ""], ["\"\"\"Decide whether Authorization header should be removed when redirecting\"\"\"", "s"]], [["    old_parsed = urlparse(old_url)", ""]], [["    new_parsed = urlparse(new_url)", ""]], [["    ", ""], ["if", "k"], [" old_parsed.hostname != new_parsed.hostname:", ""]], [["        ", ""], ["return", "k"], [" ", ""], ["True", "k"]], [["    ", ""], ["# Special case: allow http -> https redirect when using the standard", "c"]], [["    ", ""], ["# ports. This isn't specified by RFC 7235, but is kept to avoid", "c"]], [["    ", ""], ["# breaking backwards compatibility with older versions of requests", "c"]], [["    ", ""], ["# that allowed any redirects on the same host.", "c"]], [["    ", ""], ["if", "k"], [" (", ""]], [["        old_parsed.scheme == ", ""], ["\"http\"", "s"]], [["        ", ""], ["and", "k"], [" old_parsed.port ", ""], ["in", "k"], [" (", ""], ["80", "n"], [", ", ""], ["None", "k"], [")", ""]], [["        ", ""], ["and", "k"], [" new_parsed.scheme == ", ""], ["\"https\"", "s"]], [["        ", ""], ["and", "k"], [" new_parsed.port ", ""], ["in", "k"], [" (", ""], ["443", "n"], [", ", ""], ["None", "k"], [")", ""]], [["    ):", ""]], [["        ", ""], ["return", "k"], [" ", ""], ["False", "k"]], [], [["    ", ""], ["# Handle default port usage corresponding to scheme.", "c"]], [["    changed_port = old_parsed.port != new_parsed.port", ""]], [["    changed_scheme = old_parsed.scheme != new_parsed.scheme", ""]], [["    default_port = (DEFAULT_PORTS.get(old_parsed.scheme, ", ""], ["None", "k"], ["), ", ""], ["None", "k"], [")", ""]], [["    ", ""], ["if", "k"], [" (", ""]], [["        ", ""], ["not", "k"], [" changed_scheme", ""]], [["        ", ""], ["and", "k"], [" old_parsed.port ", ""], ["in", "k"], [" default_port", ""]], [["        ", ""], ["and", "k"], [" new_parsed.port ", ""], ["in", "k"], [" default_port", ""]], [["    ):", ""]], [["        ", ""], ["return", "k"], [" ", ""], ["False", "k"]], [], [["    ", ""], ["# Standard case: root URI must match", "c"]], [["    ", ""], ["return", "k"], [" changed_port ", ""], ["or", "k"], [" changed_scheme", ""]]], "questions": [{"q": "What can SessionRedirectMixin.should_strip_auth() return?", "code": null, "options": ["'utf-32-le'", "r.get_new_headers().get('Cookie')", "True", "list(value)"], "answer": 2, "why": "return True"}, {"q": "A bug ate a line of SessionRedirectMixin.should_strip_auth(). Which one goes back?", "code": "    # Handle default port usage corresponding to scheme.\n    ????????\n    changed_scheme = old_parsed.scheme != new_parsed.scheme", "options": ["response = Response()", "changed_port = old_parsed.port != new_parsed.port", "c = chr(int(h, 16))", "self.headers[to_native_string(name)] = value"], "answer": 1, "why": "It's line 173 of src/requests/sessions.py."}, {"q": "Which function says this about itself?\n\u201cDecide whether Authorization header should be removed when redirecting\u201d", "code": null, "options": ["HTTPAdapter.init_poolmanager()", "is_prepared()", "SessionRedirectMixin.should_strip_auth()", "put()"], "answer": 2, "why": "That's the docstring of SessionRedirectMixin.should_strip_auth()."}]}]}, {"file": "src/requests/cookies.py", "functions": [{"name": "RequestsCookieJar._find_no_duplicates", "numbers": [423, 424, 425, 426, 437, 438, 439, 440, 441, 442, 443, 444, 445, 446, 447, 448, 449, 450, 451, 452], "lines": [[["def", "k"], [" ", ""], ["_find_no_duplicates", "d"], ["(", ""]], [["    self, name: str, domain: str | ", ""], ["None", "k"], [" = ", ""], ["None", "k"], [", path: str | ", ""], ["None", "k"], [" = ", ""], ["None", "k"]], [[") -> str:", ""]], [["    ", ""], ["\"\"\"Both ``__get_item__`` and ``get`` call this function: it's never", "s"]], [["    toReturn = ", ""], ["None", "k"]], [["    ", ""], ["for", "k"], [" cookie ", ""], ["in", "k"], [" iter(self):", ""]], [["        ", ""], ["if", "k"], [" cookie.name == name:", ""]], [["            ", ""], ["if", "k"], [" domain ", ""], ["is", "k"], [" ", ""], ["None", "k"], [" ", ""], ["or", "k"], [" cookie.domain == domain:", ""]], [["                ", ""], ["if", "k"], [" path ", ""], ["is", "k"], [" ", ""], ["None", "k"], [" ", ""], ["or", "k"], [" cookie.path == path:", ""]], [["                    ", ""], ["if", "k"], [" toReturn ", ""], ["is", "k"], [" ", ""], ["not", "k"], [" ", ""], ["None", "k"], [":", ""]], [["                        ", ""], ["# if there are multiple cookies that meet passed in criteria", "c"]], [["                        ", ""], ["raise", "k"], [" CookieConflictError(", ""]], [["                            ", ""], ["f\"There are multiple cookies with name, ", "s"], ["{name!r}", ""], ["\"", "s"]], [["                        )", ""]], [["                    ", ""], ["# we will eventually return this as long as no cookie conflict", "c"]], [["                    toReturn = cookie.value", ""]], [], [["    ", ""], ["if", "k"], [" toReturn ", ""], ["is", "k"], [" ", ""], ["not", "k"], [" ", ""], ["None", "k"], [":", ""]], [["        ", ""], ["return", "k"], [" toReturn", ""]], [["    ", ""], ["raise", "k"], [" KeyError(", ""], ["f\"name=", "s"], ["{name!r}", ""], [", domain=", "s"], ["{domain!r}", ""], [", path=", "s"], ["{path!r}", ""], ["\"", "s"], [")", ""]]], "questions": [{"q": "What can RequestsCookieJar._find_no_duplicates() return?", "code": null, "options": ["toReturn", "request('put', url, data=data, **kwargs)", "'utf-8-sig'", "proxy_bypass_environment(host)"], "answer": 0, "why": "return toReturn"}]}, {"name": "morsel_to_cookie", "numbers": [531, 532, 533, 534, 535, 536, 537, 538, 539, 540, 541, 542, 543, 544, 545, 546, 547, 548, 549, 550, 551, 552, 553, 554, 555, 556, 557], "lines": [[["def", "k"], [" ", ""], ["morsel_to_cookie", "d"], ["(morsel: Morsel[Any]) -> Cookie:", ""]], [["    ", ""], ["\"\"\"Convert a Morsel object into a Cookie containing the one k/v pair.\"\"\"", "s"]], [], [["    expires: int | ", ""], ["None", "k"], [" = ", ""], ["None", "k"]], [["    ", ""], ["if", "k"], [" morsel[", ""], ["\"max-age\"", "s"], ["]:", ""]], [["        ", ""], ["try", "k"], [":", ""]], [["            expires = int(time.time() + int(morsel[", ""], ["\"max-age\"", "s"], ["]))", ""]], [["        ", ""], ["except", "k"], [" ValueError:", ""]], [["            ", ""], ["raise", "k"], [" TypeError(", ""], ["f\"max-age: ", "s"], ["{morsel[", ""], ["'max-age'", "s"], ["]}", ""], [" must be integer\"", "s"], [")", ""]], [["    ", ""], ["elif", "k"], [" morsel[", ""], ["\"expires\"", "s"], ["]:", ""]], [["        time_template = ", ""], ["\"%a, %d-%b-%Y %H:%M:%S GMT\"", "s"]], [["        expires = calendar.timegm(time.strptime(morsel[", ""], ["\"expires\"", "s"], ["], time_template))", ""]], [["    ", ""], ["return", "k"], [" create_cookie(", ""]], [["        comment=morsel[", ""], ["\"comment\"", "s"], ["],", ""]], [["        comment_url=bool(morsel[", ""], ["\"comment\"", "s"], ["]),", ""]], [["        discard=", ""], ["False", "k"], [",", ""]], [["        domain=morsel[", ""], ["\"domain\"", "s"], ["],", ""]], [["        expires=expires,", ""]], [["        name=morsel.key,", ""]], [["        path=morsel[", ""], ["\"path\"", "s"], ["],", ""]], [["        port=", ""], ["None", "k"], [",", ""]], [["        rest={", ""], ["\"HttpOnly\"", "s"], [": morsel[", ""], ["\"httponly\"", "s"], ["]},", ""]], [["        rfc2109=", ""], ["False", "k"], [",", ""]], [["        secure=bool(morsel[", ""], ["\"secure\"", "s"], ["]),", ""]], [["        value=morsel.value,", ""]], [["        version=morsel[", ""], ["\"version\"", "s"], ["] ", ""], ["or", "k"], [" ", ""], ["0", "n"], [",", ""]], [["    )", ""]]], "questions": [{"q": "Which function says this about itself?\n\u201cConvert a Morsel object into a Cookie containing the one k/v pair.\u201d", "code": null, "options": ["Session.mount()", "RequestsCookieJar.update()", "PreparedRequest.__init__()", "morsel_to_cookie()"], "answer": 3, "why": "That's the docstring of morsel_to_cookie()."}]}, {"name": "create_cookie", "numbers": [494, 495, 500, 501, 502, 503, 504, 505, 506, 507, 508, 509, 510, 511, 512, 513, 514, 515, 516, 517, 518, 519, 520, 521, 522, 523, 524, 525, 526, 527, 528], "lines": [[["def", "k"], [" ", ""], ["create_cookie", "d"], ["(name: str, value: str, **kwargs: Any) -> Cookie:", ""]], [["    ", ""], ["\"\"\"Make a cookie from underspecified parameters.", "s"]], [["    result: dict[str, Any] = {", ""]], [["        ", ""], ["\"version\"", "s"], [": ", ""], ["0", "n"], [",", ""]], [["        ", ""], ["\"name\"", "s"], [": name,", ""]], [["        ", ""], ["\"value\"", "s"], [": value,", ""]], [["        ", ""], ["\"port\"", "s"], [": ", ""], ["None", "k"], [",", ""]], [["        ", ""], ["\"domain\"", "s"], [": ", ""], ["\"\"", "s"], [",", ""]], [["        ", ""], ["\"path\"", "s"], [": ", ""], ["\"/\"", "s"], [",", ""]], [["        ", ""], ["\"secure\"", "s"], [": ", ""], ["False", "k"], [",", ""]], [["        ", ""], ["\"expires\"", "s"], [": ", ""], ["None", "k"], [",", ""]], [["        ", ""], ["\"discard\"", "s"], [": ", ""], ["True", "k"], [",", ""]], [["        ", ""], ["\"comment\"", "s"], [": ", ""], ["None", "k"], [",", ""]], [["        ", ""], ["\"comment_url\"", "s"], [": ", ""], ["None", "k"], [",", ""]], [["        ", ""], ["\"rest\"", "s"], [": {", ""], ["\"HttpOnly\"", "s"], [": ", ""], ["None", "k"], ["},", ""]], [["        ", ""], ["\"rfc2109\"", "s"], [": ", ""], ["False", "k"], [",", ""]], [["    }", ""]], [], [["    badargs = set(kwargs) - set(result)", ""]], [["    ", ""], ["if", "k"], [" badargs:", ""]], [["        ", ""], ["raise", "k"], [" TypeError(", ""]], [["            ", ""], ["f\"create_cookie() got unexpected keyword arguments: ", "s"], ["{list(badargs)}", ""], ["\"", "s"]], [["        )", ""]], [], [["    result.update(kwargs)", ""]], [["    result[", ""], ["\"port_specified\"", "s"], ["] = bool(result[", ""], ["\"port\"", "s"], ["])", ""]], [["    result[", ""], ["\"domain_specified\"", "s"], ["] = bool(result[", ""], ["\"domain\"", "s"], ["])", ""]], [["    result[", ""], ["\"domain_initial_dot\"", "s"], ["] = result[", ""], ["\"domain\"", "s"], ["].startswith(", ""], ["\".\"", "s"], [")", ""]], [["    result[", ""], ["\"path_specified\"", "s"], ["] = bool(result[", ""], ["\"path\"", "s"], ["])", ""]], [], [["    ", ""], ["return", "k"], [" cookielib.Cookie(**result)", ""]]], "questions": [{"q": "What does create_cookie() take in?", "code": null, "options": ["(request, proxies)", "(name, value, **kwargs)", "(url, no_proxy)", "(cookies)"], "answer": 1, "why": "create_cookie(name, value, **kwargs)"}, {"q": "Which of these does create_cookie() call?", "code": null, "options": ["tell()", "_find_no_duplicates()", "RequestsCookieJar()", "set()"], "answer": 3, "why": "set() is in there. The others never appear in it."}, {"q": "A bug ate a line of create_cookie(). Which one goes back?", "code": "    result.update(kwargs)\n    ????????\n    result[\"domain_specified\"] = bool(result[\"domain\"])", "options": ["result[\"port_specified\"] = bool(result[\"port\"])", "strip_chars = \"\\\"' \"", "expires: int | None = None", "self._content_consumed = True"], "answer": 0, "why": "It's line 523 of src/requests/cookies.py."}]}]}, {"file": "src/requests/models.py", "functions": [{"name": "Response.raise_for_status", "numbers": [1144, 1145, 1146, 1147, 1148, 1149, 1150, 1151, 1152, 1153, 1154, 1155, 1156, 1157, 1158, 1159, 1160, 1161, 1162, 1163, 1164, 1165, 1166, 1167, 1168, 1169, 1170, 1171], "lines": [[["def", "k"], [" ", ""], ["raise_for_status", "d"], ["(self) -> ", ""], ["None", "k"], [":", ""]], [["    ", ""], ["\"\"\"Raises :class:`HTTPError`, if one occurred.\"\"\"", "s"]], [], [["    http_error_msg = ", ""], ["\"\"", "s"]], [["    ", ""], ["if", "k"], [" isinstance(self.reason, bytes):", ""]], [["        ", ""], ["# We attempt to decode utf-8 first because some servers", "c"]], [["        ", ""], ["# choose to localize their reason strings. If the string", "c"]], [["        ", ""], ["# isn't utf-8, we fall back to iso-8859-1 for all other", "c"]], [["        ", ""], ["# encodings. (See PR #3538)", "c"]], [["        ", ""], ["try", "k"], [":", ""]], [["            reason = self.reason.decode(", ""], ["\"utf-8\"", "s"], [")", ""]], [["        ", ""], ["except", "k"], [" UnicodeDecodeError:", ""]], [["            reason = self.reason.decode(", ""], ["\"iso-8859-1\"", "s"], [")", ""]], [["    ", ""], ["else", "k"], [":", ""]], [["        reason = self.reason", ""]], [], [["    ", ""], ["if", "k"], [" ", ""], ["400", "n"], [" \u003c= self.status_code \u003c ", ""], ["500", "n"], [":", ""]], [["        http_error_msg = (", ""]], [["            ", ""], ["f\"", "s"], ["{self.status_code}", ""], [" Client Error: ", "s"], ["{reason}", ""], [" for url: ", "s"], ["{self.url}", ""], ["\"", "s"]], [["        )", ""]], [], [["    ", ""], ["elif", "k"], [" ", ""], ["500", "n"], [" \u003c= self.status_code \u003c ", ""], ["600", "n"], [":", ""]], [["        http_error_msg = (", ""]], [["            ", ""], ["f\"", "s"], ["{self.status_code}", ""], [" Server Error: ", "s"], ["{reason}", ""], [" for url: ", "s"], ["{self.url}", ""], ["\"", "s"]], [["        )", ""]], [], [["    ", ""], ["if", "k"], [" http_error_msg:", ""]], [["        ", ""], ["raise", "k"], [" HTTPError(http_error_msg, response=self)", ""]]], "questions": [{"q": "Which of these does Response.raise_for_status() call?", "code": null, "options": ["HTTPError()", "count()", "getincrementaldecoder()", "has_read()"], "answer": 0, "why": "HTTPError() is in there. The others never appear in it."}]}, {"name": "PreparedRequest.prepare", "numbers": [424, 425, 426, 427, 428, 429, 430, 431, 432, 433, 434, 435, 436, 437, 438, 439, 440, 441, 442, 443, 444, 445, 446, 447, 448, 449, 450, 451], "lines": [[["def", "k"], [" ", ""], ["prepare", "d"], ["(", ""]], [["    self,", ""]], [["    method: str | ", ""], ["None", "k"], [" = ", ""], ["None", "k"], [",", ""]], [["    url: _t.UriType | ", ""], ["None", "k"], [" = ", ""], ["None", "k"], [",", ""]], [["    headers: Mapping[str, str | bytes] | ", ""], ["None", "k"], [" = ", ""], ["None", "k"], [",", ""]], [["    files: _t.FilesType = ", ""], ["None", "k"], [",", ""]], [["    data: _t.DataType = ", ""], ["None", "k"], [",", ""]], [["    params: _t.ParamsType = ", ""], ["None", "k"], [",", ""]], [["    auth: _t.AuthType = ", ""], ["None", "k"], [",", ""]], [["    cookies: RequestsCookieJar | CookieJar | dict[str, str] | ", ""], ["None", "k"], [" = ", ""], ["None", "k"], [",", ""]], [["    hooks: _t.HooksInputType | ", ""], ["None", "k"], [" = ", ""], ["None", "k"], [",", ""]], [["    json: _t.JsonType = ", ""], ["None", "k"], [",", ""]], [[") -> ", ""], ["None", "k"], [":", ""]], [["    ", ""], ["\"\"\"Prepares the entire request with the given parameters.\"\"\"", "s"]], [], [["    url = cast(", ""], ["\"_t.UriType\"", "s"], [", url)", ""]], [["    self.prepare_method(method)", ""]], [["    self.prepare_url(url, params)", ""]], [["    self.prepare_headers(headers)", ""]], [["    self.prepare_cookies(cookies)", ""]], [["    self.prepare_body(data, files, json)", ""]], [["    self.prepare_auth(auth, url)", ""]], [], [["    ", ""], ["# Note that prepare_auth must be last to enable authentication schemes", "c"]], [["    ", ""], ["# such as OAuth to work on a fully prepared request.", "c"]], [], [["    ", ""], ["# This MUST go after prepare_auth. Authenticators could add a hook", "c"]], [["    self.prepare_hooks(hooks)", ""]]], "questions": [{"q": "Which of these does PreparedRequest.prepare() call?", "code": null, "options": ["proxy_headers()", "prepare_body()", "NotImplementedError()", "inet_aton()"], "answer": 1, "why": "prepare_body() is in there. The others never appear in it."}]}, {"name": "Response.iter_lines", "numbers": [994, 995, 996, 997, 998, 999, 1000, 1009, 1010, 1011, 1012, 1013, 1014, 1015, 1016, 1017, 1018, 1019, 1020, 1021, 1022, 1023, 1024, 1025, 1026, 1027, 1028, 1029, 1030, 1031, 1032], "lines": [[["def", "k"], [" ", ""], ["iter_lines", "d"], ["(", ""]], [["    self,", ""]], [["    chunk_size: int = ITER_CHUNK_SIZE,", ""]], [["    decode_unicode: bool = ", ""], ["False", "k"], [",", ""]], [["    delimiter: str | bytes | ", ""], ["None", "k"], [" = ", ""], ["None", "k"], [",", ""]], [[") -> Iterator[str | bytes]:", ""]], [["    ", ""], ["\"\"\"Iterates over the response data, one line at a time.  When", "s"]], [], [["    pending: str | bytes | ", ""], ["None", "k"], [" = ", ""], ["None", "k"]], [], [["    ", ""], ["for", "k"], [" chunk ", ""], ["in", "k"], [" self.iter_content(", ""]], [["        chunk_size=chunk_size, decode_unicode=decode_unicode", ""]], [["    ):", ""]], [["        ", ""], ["if", "k"], [" pending ", ""], ["is", "k"], [" ", ""], ["not", "k"], [" ", ""], ["None", "k"], [":", ""]], [["            ", ""], ["# TODO: remove cast after iter_lines rewrite", "c"]], [["            chunk = cast(", ""], ["\"str | bytes\"", "s"], [", pending + chunk)", ""]], [], [["        ", ""], ["if", "k"], [" delimiter:", ""]], [["            lines = chunk.split(delimiter)  ", ""], ["# type: ignore[arg-type]", "c"]], [["        ", ""], ["else", "k"], [":", ""]], [["            lines = chunk.splitlines()", ""]], [], [["        ", ""], ["if", "k"], [" lines ", ""], ["and", "k"], [" lines[-", ""], ["1", "n"], ["] ", ""], ["and", "k"], [" chunk ", ""], ["and", "k"], [" lines[-", ""], ["1", "n"], ["][-", ""], ["1", "n"], ["] == chunk[-", ""], ["1", "n"], ["]:", ""]], [["            pending = lines.pop()", ""]], [["        ", ""], ["else", "k"], [":", ""]], [["            pending = ", ""], ["None", "k"]], [], [["        ", ""], ["yield", "k"], [" ", ""], ["from", "k"], [" lines", ""]], [], [["    ", ""], ["if", "k"], [" pending ", ""], ["is", "k"], [" ", ""], ["not", "k"], [" ", ""], ["None", "k"], [":", ""]], [["        ", ""], ["yield", "k"], [" pending", ""]]], "questions": [{"q": "What does Response.iter_lines() take in?", "code": null, "options": ["(chunk_size, decode_unicode, delimiter)", "(cookies)", "(cryptography_version)", "(host)"], "answer": 0, "why": "Response.iter_lines(chunk_size, decode_unicode, delimiter)"}, {"q": "A bug ate a line of Response.iter_lines(). Which one goes back?", "code": "\n        ????????\n", "options": ["self._pool_connections = pool_connections", "return to_native_string(location, \"utf8\")", "self.method = method", "yield from lines"], "answer": 3, "why": "It's line 1029 of src/requests/models.py."}, {"q": "Which of these does Response.iter_lines() call?", "code": null, "options": ["pop()", "urlencode()", "urlsplit()", "proxy_from_url()"], "answer": 0, "why": "pop() is in there. The others never appear in it."}]}]}, {"file": "src/requests/utils.py", "functions": [{"name": "guess_json_utf", "numbers": [1008, 1009, 1012, 1013, 1014, 1015, 1016, 1017, 1018, 1019, 1020, 1021, 1022, 1023, 1024, 1025, 1026, 1027, 1028, 1029, 1030, 1031, 1032, 1033, 1034, 1035, 1036, 1037], "lines": [[["def", "k"], [" ", ""], ["guess_json_utf", "d"], ["(data: bytes) -> str | ", ""], ["None", "k"], [":", ""]], [["    ", ""], ["\"\"\"", "s"]], [["    ", ""], ["# JSON always starts with two ASCII characters, so detection is as", "c"]], [["    ", ""], ["# easy as counting the nulls and from their location and count", "c"]], [["    ", ""], ["# determine the encoding. Also detect a BOM, if present.", "c"]], [["    sample = data[:", ""], ["4", "n"], ["]", ""]], [["    ", ""], ["if", "k"], [" sample ", ""], ["in", "k"], [" (codecs.BOM_UTF32_LE, codecs.BOM_UTF32_BE):", ""]], [["        ", ""], ["return", "k"], [" ", ""], ["\"utf-32\"", "s"], ["  ", ""], ["# BOM included", "c"]], [["    ", ""], ["if", "k"], [" sample[:", ""], ["3", "n"], ["] == codecs.BOM_UTF8:", ""]], [["        ", ""], ["return", "k"], [" ", ""], ["\"utf-8-sig\"", "s"], ["  ", ""], ["# BOM included, MS style (discouraged)", "c"]], [["    ", ""], ["if", "k"], [" sample[:", ""], ["2", "n"], ["] ", ""], ["in", "k"], [" (codecs.BOM_UTF16_LE, codecs.BOM_UTF16_BE):", ""]], [["        ", ""], ["return", "k"], [" ", ""], ["\"utf-16\"", "s"], ["  ", ""], ["# BOM included", "c"]], [["    nullcount = sample.count(_null)", ""]], [["    ", ""], ["if", "k"], [" nullcount == ", ""], ["0", "n"], [":", ""]], [["        ", ""], ["return", "k"], [" ", ""], ["\"utf-8\"", "s"]], [["    ", ""], ["if", "k"], [" nullcount == ", ""], ["2", "n"], [":", ""]], [["        ", ""], ["if", "k"], [" sample[::", ""], ["2", "n"], ["] == _null2:  ", ""], ["# 1st and 3rd are null", "c"]], [["            ", ""], ["return", "k"], [" ", ""], ["\"utf-16-be\"", "s"]], [["        ", ""], ["if", "k"], [" sample[", ""], ["1", "n"], ["::", ""], ["2", "n"], ["] == _null2:  ", ""], ["# 2nd and 4th are null", "c"]], [["            ", ""], ["return", "k"], [" ", ""], ["\"utf-16-le\"", "s"]], [["        ", ""], ["# Did not detect 2 valid UTF-16 ascii-range characters", "c"]], [["    ", ""], ["if", "k"], [" nullcount == ", ""], ["3", "n"], [":", ""]], [["        ", ""], ["if", "k"], [" sample[:", ""], ["3", "n"], ["] == _null3:", ""]], [["            ", ""], ["return", "k"], [" ", ""], ["\"utf-32-be\"", "s"]], [["        ", ""], ["if", "k"], [" sample[", ""], ["1", "n"], [":] == _null3:", ""]], [["            ", ""], ["return", "k"], [" ", ""], ["\"utf-32-le\"", "s"]], [["        ", ""], ["# Did not detect a valid UTF-32 ascii-range character", "c"]], [["    ", ""], ["return", "k"], [" ", ""], ["None", "k"]]], "questions": [{"q": "A bug ate a line of guess_json_utf(). Which one goes back?", "code": "    # determine the encoding. Also detect a BOM, if present.\n    ????????\n    if sample in (codecs.BOM_UTF32_LE, codecs.BOM_UTF32_BE):", "options": ["return request(\"get\", url, params=params, **kwargs)", "proxy = prepend_scheme_if_needed(proxy, \"http\")", "cookiejar.clear(domain, path, name)", "sample = data[:4]"], "answer": 3, "why": "It's line 1015 of src/requests/utils.py."}]}, {"name": "get_unicode_from_response", "numbers": [633, 634, 645, 646, 647, 648, 649, 650, 651, 652, 653, 654, 655, 656, 657, 658, 659, 660, 661, 662, 663, 664, 665, 666, 667, 668, 669, 670, 671], "lines": [[["def", "k"], [" ", ""], ["get_unicode_from_response", "d"], ["(r: Response) -> str | bytes | ", ""], ["None", "k"], [":", ""]], [["    ", ""], ["\"\"\"Returns the requested content back in unicode.", "s"]], [["    warnings.warn(", ""]], [["        (", ""]], [["            ", ""], ["\"In requests 3.0, get_unicode_from_response will be removed. For \"", "s"]], [["            ", ""], ["\"more information, please see the discussion on issue #2266. (This\"", "s"]], [["            ", ""], ["\" warning should only appear once.)\"", "s"]], [["        ),", ""]], [["        DeprecationWarning,", ""]], [["    )", ""]], [["    ", ""], ["if", "k"], [" r.content ", ""], ["is", "k"], [" ", ""], ["None", "k"], [":  ", ""], ["# type: ignore[reportUnnecessaryComparison]", "c"]], [["        ", ""], ["return", "k"], [" ", ""], ["None", "k"]], [], [["    tried_encodings: list[str] = []", ""]], [], [["    ", ""], ["# Try charset from content-type", "c"]], [["    encoding = get_encoding_from_headers(r.headers)", ""]], [], [["    ", ""], ["if", "k"], [" encoding:", ""]], [["        ", ""], ["try", "k"], [":", ""]], [["            ", ""], ["return", "k"], [" str(r.content, encoding)", ""]], [["        ", ""], ["except", "k"], [" UnicodeError:", ""]], [["            tried_encodings.append(encoding)", ""]], [], [["    ", ""], ["# Fall back:", "c"]], [["    ", ""], ["try", "k"], [":", ""]], [["        ", ""], ["return", "k"], [" str(r.content, encoding ", ""], ["or", "k"], [" ", ""], ["\"utf-8\"", "s"], [", errors=", ""], ["\"replace\"", "s"], [")", ""]], [["    ", ""], ["except", "k"], [" TypeError:", ""]], [["        ", ""], ["return", "k"], [" r.content", ""]]], "questions": [{"q": "A bug ate a line of get_unicode_from_response(). Which one goes back?", "code": "    # Try charset from content-type\n    ????????\n", "options": ["encoding = get_encoding_from_headers(r.headers)", "http_error_msg = \"\"", "lines = chunk.splitlines()", "proxy_scheme = urlparse(proxy).scheme.lower()"], "answer": 0, "why": "It's line 659 of src/requests/utils.py."}]}, {"name": "parse_header_links", "numbers": [965, 966, 972, 973, 974, 975, 976, 977, 978, 979, 980, 981, 982, 983, 984, 985, 986, 987, 988, 989, 990, 991, 992, 993, 994, 995, 996, 997, 998, 999], "lines": [[["def", "k"], [" ", ""], ["parse_header_links", "d"], ["(value: str) -> list[dict[str, str]]:", ""]], [["    ", ""], ["\"\"\"Return a list of parsed link headers proxies.", "s"]], [], [["    links: list[dict[str, str]] = []", ""]], [], [["    replace_chars = ", ""], ["\" '\\\"\"", "s"]], [], [["    value = value.strip(replace_chars)", ""]], [["    ", ""], ["if", "k"], [" ", ""], ["not", "k"], [" value:", ""]], [["        ", ""], ["return", "k"], [" links", ""]], [], [["    ", ""], ["for", "k"], [" val ", ""], ["in", "k"], [" re.split(", ""], ["\", *\u003c\"", "s"], [", value):", ""]], [["        ", ""], ["try", "k"], [":", ""]], [["            url, params = val.split(", ""], ["\";\"", "s"], [", ", ""], ["1", "n"], [")", ""]], [["        ", ""], ["except", "k"], [" ValueError:", ""]], [["            url, params = val, ", ""], ["\"\"", "s"]], [], [["        link: dict[str, str] = {", ""], ["\"url\"", "s"], [": url.strip(", ""], ["\"\u003c> '\\\"\"", "s"], [")}", ""]], [], [["        ", ""], ["for", "k"], [" param ", ""], ["in", "k"], [" params.split(", ""], ["\";\"", "s"], ["):", ""]], [["            ", ""], ["try", "k"], [":", ""]], [["                key, value = param.split(", ""], ["\"=\"", "s"], [")", ""]], [["            ", ""], ["except", "k"], [" ValueError:", ""]], [["                ", ""], ["break", "k"]], [], [["            link[key.strip(replace_chars)] = value.strip(replace_chars)", ""]], [], [["        links.append(link)", ""]], [], [["    ", ""], ["return", "k"], [" links", ""]]], "questions": [{"q": "Which of these does parse_header_links() call?", "code": null, "options": ["ConnectionError()", "Response()", "strip()", "InvalidURL()"], "answer": 2, "why": "strip() is in there. The others never appear in it."}, {"q": "A bug ate a line of parse_header_links(). Which one goes back?", "code": "            try:\n                ????????\n            except ValueError:", "options": ["url = cast(str, request.url)", "p = PreparedRequest()", "key, value = param.split(\"=\")", "netloc = netloc.rsplit(\"@\", 1)[-1]"], "answer": 2, "why": "It's line 991 of src/requests/utils.py."}, {"q": "What can parse_header_links() return?", "code": null, "options": ["chardet.detect(self.content)['encoding']", "getproxies()", "proxy", "links"], "answer": 3, "why": "return links"}]}]}, {"file": "src/requests/adapters.py", "functions": [{"name": "HTTPAdapter.proxy_manager_for", "numbers": [269, 270, 281, 282, 283, 284, 285, 286, 287, 288, 289, 290, 291, 292, 293, 294, 295, 296, 297, 298, 299, 300, 301, 302, 303, 304, 305], "lines": [[["def", "k"], [" ", ""], ["proxy_manager_for", "d"], ["(self, proxy: str, **proxy_kwargs: Any) -> Any:", ""]], [["    ", ""], ["\"\"\"Return urllib3 ProxyManager for the given proxy.", "s"]], [["    ", ""], ["if", "k"], [" proxy ", ""], ["in", "k"], [" self.proxy_manager:", ""]], [["        manager = self.proxy_manager[proxy]", ""]], [["    ", ""], ["elif", "k"], [" proxy.lower().startswith(", ""], ["\"socks\"", "s"], ["):", ""]], [["        username, password = get_auth_from_url(proxy)", ""]], [["        manager = self.proxy_manager[proxy] = SOCKSProxyManager(", ""]], [["            proxy,", ""]], [["            username=username,", ""]], [["            password=password,", ""]], [["            num_pools=self._pool_connections,", ""]], [["            maxsize=self._pool_maxsize,", ""]], [["            block=self._pool_block,", ""]], [["            **proxy_kwargs,", ""]], [["        )", ""]], [["    ", ""], ["else", "k"], [":", ""]], [["        proxy_headers = self.proxy_headers(proxy)", ""]], [["        manager = self.proxy_manager[proxy] = proxy_from_url(", ""]], [["            proxy,", ""]], [["            proxy_headers=proxy_headers,", ""]], [["            num_pools=self._pool_connections,", ""]], [["            maxsize=self._pool_maxsize,", ""]], [["            block=self._pool_block,", ""]], [["            **proxy_kwargs,", ""]], [["        )", ""]], [], [["    ", ""], ["return", "k"], [" manager", ""]]], "questions": [{"q": "Which of these does HTTPAdapter.proxy_manager_for() call?", "code": null, "options": ["resolve_proxies()", "geturl()", "SOCKSProxyManager()", "get_policy()"], "answer": 2, "why": "SOCKSProxyManager() is in there. The others never appear in it."}]}, {"name": "HTTPAdapter.build_response", "numbers": [365, 366, 375, 376, 377, 378, 379, 380, 381, 382, 383, 384, 385, 386, 387, 388, 389, 390, 391, 392, 393, 394, 395, 396, 397, 398, 399, 400, 401], "lines": [[["def", "k"], [" ", ""], ["build_response", "d"], ["(self, req: PreparedRequest, resp: Any) -> Response:", ""]], [["    ", ""], ["\"\"\"Builds a :class:`Response \u003crequests.Response>` object from a urllib3", "s"]], [["    ", ""], ["assert", "k"], [" _is_prepared(req)", ""]], [["    response = Response()", ""]], [], [["    ", ""], ["# Fallback to None if there's no status_code, for whatever reason.", "c"]], [["    response.status_code = getattr(resp, ", ""], ["\"status\"", "s"], [", ", ""], ["None", "k"], [")  ", ""], ["# type: ignore[assignment]", "c"]], [], [["    ", ""], ["# Make headers case-insensitive.", "c"]], [["    response.headers = CaseInsensitiveDict(getattr(resp, ", ""], ["\"headers\"", "s"], [", {}))", ""]], [], [["    ", ""], ["# Set encoding.", "c"]], [["    response.encoding = get_encoding_from_headers(response.headers)", ""]], [["    response.raw = resp", ""]], [["    response.reason = response.raw.reason", ""]], [], [["    ", ""], ["if", "k"], [" isinstance(req.url, bytes):", ""]], [["        response.url = req.url.decode(", ""], ["\"utf-8\"", "s"], [")", ""]], [["    ", ""], ["else", "k"], [":", ""]], [["        response.url = req.url", ""]], [], [["    ", ""], ["# Add new cookies from the server.", "c"]], [["    extract_cookies_to_jar(response.cookies, req, resp)", ""]], [], [["    ", ""], ["# Give the Response some context.", "c"]], [["    response.request = req", ""]], [["    response.connection = self", ""]], [], [["    ", ""], ["return", "k"], [" response", ""]]], "questions": [{"q": "Which of these does HTTPAdapter.build_response() call?", "code": null, "options": ["timegm()", "decode()", "create_cookie()", "prepare_url()"], "answer": 1, "why": "decode() is in there. The others never appear in it."}]}, {"name": "HTTPAdapter.get_connection", "numbers": [512, 513, 514, 515, 526, 527, 528, 529, 530, 531, 532, 533, 534, 535, 536, 537, 538, 539, 540, 541, 542, 543, 544, 545, 546, 547, 548, 549, 550, 551, 552, 553], "lines": [[["def", "k"], [" ", ""], ["get_connection", "d"], ["(", ""]], [["    self, url: str, proxies: dict[str, str] | ", ""], ["None", "k"], [" = ", ""], ["None", "k"]], [[") -> HTTPConnectionPool:", ""]], [["    ", ""], ["\"\"\"DEPRECATED: Users should move to `get_connection_with_tls_context`", "s"]], [["    warnings.warn(", ""]], [["        (", ""]], [["            ", ""], ["\"`get_connection` has been deprecated in favor of \"", "s"]], [["            ", ""], ["\"`get_connection_with_tls_context`. Custom HTTPAdapter subclasses \"", "s"]], [["            ", ""], ["\"will need to migrate for Requests>=2.32.2. Please see \"", "s"]], [["            ", ""], ["\"https://github.com/psf/requests/pull/6710 for more details.\"", "s"]], [["        ),", ""]], [["        DeprecationWarning,", ""]], [["    )", ""]], [["    proxy = select_proxy(url, proxies)", ""]], [], [["    ", ""], ["if", "k"], [" proxy:", ""]], [["        proxy = prepend_scheme_if_needed(proxy, ", ""], ["\"http\"", "s"], [")", ""]], [["        proxy_url = parse_url(proxy)", ""]], [["        ", ""], ["if", "k"], [" ", ""], ["not", "k"], [" proxy_url.host:", ""]], [["            ", ""], ["raise", "k"], [" InvalidProxyURL(", ""]], [["                ", ""], ["\"Please check proxy URL. It is malformed \"", "s"]], [["                ", ""], ["\"and could be missing the host.\"", "s"]], [["            )", ""]], [["        proxy_manager = self.proxy_manager_for(proxy)", ""]], [["        conn = proxy_manager.connection_from_url(url)", ""]], [["    ", ""], ["else", "k"], [":", ""]], [["        ", ""], ["# Only scheme should be lower case", "c"]], [["        parsed = urlparse(url)", ""]], [["        url = parsed.geturl()", ""]], [["        conn = self.poolmanager.connection_from_url(url)", ""]], [], [["    ", ""], ["return", "k"], [" conn", ""]]], "questions": [{"q": "A bug ate a line of HTTPAdapter.get_connection(). Which one goes back?", "code": "        url = parsed.geturl()\n        ????????\n", "options": ["return r.get_new_headers().get(\"Cookie\")", "conn = self.poolmanager.connection_from_url(url)", "result: dict[str, str | None] = {}", "length = super_len(body)"], "answer": 1, "why": "It's line 551 of src/requests/adapters.py."}, {"q": "What can HTTPAdapter.get_connection() return?", "code": null, "options": ["urlencode(result, doseq=True)", "r.content", "''", "conn"], "answer": 3, "why": "return conn"}, {"q": "What does HTTPAdapter.get_connection() take in?", "code": null, "options": ["(name, default, domain, path)", "(url, data, **kwargs)", "(url, proxies)", "(d)"], "answer": 2, "why": "HTTPAdapter.get_connection(url, proxies)"}]}]}]}</script>
+<script>
+'use strict';
+const DATA = JSON.parse(document.getElementById('data').textContent);
+const $ = (id) => document.getElementById(id);
+const canvas = $('c'), ctx = canvas.getContext('2d');
+
+// ---- sizes and physics (pixels, seconds) ----
+const FONT = 22, ROW = 58, PAD = 3;                    // PAD: empty characters left and right of the code
+const HERO = { w: 22, h: 30 }, SPEED = 300, GRAVITY = 1900, JUMP = 640, STEP = 1 / 120;
+const FALL = 6.5 * ROW;                                // a longer fall costs a heart
+const COLOURS = { '': '#d5dbe8', k: '#ff8b7e', s: '#9ddb7c', c: '#7d89a1', n: '#7cc7ff', d: '#ffcf4a' };
+const FACE = 'ui-monospace, "Cascadia Code", Consolas, Menlo, monospace';
+ctx.font = `${FONT}px ${FACE}`;
+const CH = ctx.measureText('M').width;
+
+let G = null;                 // the level being played
+let paused = true;
+const keys = { left: false, right: false, jump: false, down: false };
+let jumpWanted = 0, dropWanted = 0;
+
+// ---- small helpers ----
+function el(tag, text, props = {}) { const e = Object.assign(document.createElement(tag), props); if (text != null) e.textContent = text; return e; }
+function show(...nodes) { $('card').replaceChildren(...nodes); $('screen').hidden = false; $('screen').scrollTop = 0; paused = true; releaseKeys(); }
+function hide() { $('screen').hidden = true; paused = false; canvas.focus?.(); }
+function releaseKeys() { keys.left = keys.right = keys.jump = keys.down = false; jumpWanted = dropWanted = 0; }
+const store = {
+  key: 'repo-to-game:' + DATA.title,
+  read() { try { return JSON.parse(localStorage.getItem(this.key)) || {}; } catch { return {}; } },
+  save(file, rank) { try { const all = this.read(); if (!all[file] || rank < all[file]) { all[file] = rank; localStorage.setItem(this.key, JSON.stringify(all)); } } catch { /* private mode */ } },
+};
+let audio = null, muted = false;
+function beep(from, to = from, time = 0.09, type = 'square') {
+  if (muted) return;
+  try {
+    audio ??= new AudioContext();
+    const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime;
+    o.type = type; o.frequency.setValueAtTime(from, t); o.frequency.exponentialRampToValueAtTime(to, t + time);
+    g.gain.setValueAtTime(0.04, t); g.gain.exponentialRampToValueAtTime(0.0001, t + time);
+    o.connect(g).connect(audio.destination); o.start(t); o.stop(t + time);
+  } catch { /* no sound here */ }
+}
+// Same level, same bugs and stars every time.
+function dice(seed) { return () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; }; }
+
+// ---- building a level: every line of code is a platform ----
+function start(index) {
+  const level = DATA.levels[index], roll = dice(index + 7);
+  const longest = Math.max(30, ...level.functions.flatMap((f) => f.lines.map((l) => l.reduce((n, s) => n + s[0].length, 0))));
+  const width = (longest + PAD * 2) * CH;
+  const rows = [], bugs = [], stars = [];
+  let y = 200;
+  for (const f of level.functions) {
+    let blank = false;
+    f.lines.forEach((spans, i) => {
+      const text = spans.map((s) => s[0]).join(''), wasBlank = blank;
+      blank = !text.trim();
+      if (!(blank && wasBlank)) y += ROW;                 // ten blank lines are one gap
+      if (blank) return;
+      const indent = text.length - text.trimStart().length;
+      // The first line is a floor from wall to wall, so nobody falls past a function.
+      const row = { y, x: i ? (PAD + indent) * CH : 0, end: i ? (PAD + text.length) * CH : width, spans, number: f.numbers[i], func: f };
+      rows.push(row);
+      const wide = row.end - row.x > 9 * CH;
+      if (i > 1 && wide && (/\b(TODO|FIXME|XXX|HACK)\b/.test(text) || roll() < 0.2)) {
+        bugs.push({ x: (row.x + row.end) / 2, y, row, dir: roll() < 0.5 ? -1 : 1, speed: 45 + roll() * 45, dead: 0 });
+      } else if (i > 0 && roll() < 0.6) {
+        stars.push({ x: row.end - CH * (0.5 + Math.floor(roll() * Math.min(5, text.trim().length))), y: y - 16, got: false });
+      }
+    });
+    y += ROW * 1.6;
+    rows.push({ y, x: 0, end: width, gate: f, open: false, asked: 0, func: f, boss: f === level.functions.at(-1) });
+    y += ROW * 0.6;
+  }
+  G = { index, level, width, height: y + 300, rows, bugs, stars, hearts: 3, got: 0, squashed: 0, mistakes: 0, time: 0, safe: 0, shake: 0, sparks: [],
+        hero: { x: (PAD + 7) * CH, y: 200 + ROW - HERO.h, vx: 0, vy: 0, ground: rows[0], face: 1, coyote: 0, top: 0 }, cam: { x: 0, y: 0 } };
+  camera(1);
+  $('hud').hidden = $('pad').hidden = false;
+  hud(); hide();
+}
+
+function hud() {
+  $('hearts').textContent = '\u2665'.repeat(G.hearts) + '\u2661'.repeat(3 - G.hearts);
+  $('stars').textContent = `\u2605 ${G.got}/${G.stars.length}`;
+}
+
+// ---- one small step of time ----
+function step(dt) {
+  const h = G.hero;
+  G.time += dt; G.safe = Math.max(0, G.safe - dt); G.shake = Math.max(0, G.shake - dt);
+  const want = (keys.right - keys.left) * SPEED;
+  h.vx += (want - h.vx) * Math.min(1, dt * (h.ground ? 16 : 9));
+  if (keys.right !== keys.left) h.face = keys.right ? 1 : -1;
+  h.x = Math.max(0, Math.min(G.width - HERO.w, h.x + h.vx * dt));
+
+  h.coyote = h.ground ? 0.09 : Math.max(0, h.coyote - dt);
+  jumpWanted = Math.max(0, jumpWanted - dt);
+  if (jumpWanted && h.coyote) { h.vy = -JUMP; h.ground = null; h.coyote = jumpWanted = 0; beep(260, 520); }
+  dropWanted = Math.max(0, dropWanted - dt);
+  if (dropWanted && h.ground) { h.top = h.y; h.y += 2; h.ground = null; h.coyote = dropWanted = 0; beep(300, 200, 0.05); }
+  if (!keys.jump && h.vy < -260) h.vy = -260;            // let go early, jump lower
+  h.vy = Math.min(900, h.vy + GRAVITY * dt);
+
+  const before = h.y + HERO.h, after = before + h.vy * dt;
+  h.y += h.vy * dt;
+  h.top = h.ground ? h.y : Math.min(h.top, h.y);          // the highest point of this fall
+  h.ground = null;
+  if (h.vy >= 0) {
+    for (const r of G.rows) {                             // platforms only stop you from above
+      if (r.open || before > r.y + 0.01 || after < r.y || h.x + HERO.w <= r.x || h.x >= r.end) continue;
+      h.y = r.y - HERO.h; h.vy = 0; h.ground = r;
+      if (h.y - h.top > FALL) { h.top = h.y; hurt(0, 'That fall was too long.'); if (!G.hearts) return; h.ground = r; h.vy = 0; h.y = r.y - HERO.h; }
+      h.top = h.y;
+      if (r.gate) { ask(r); return; }
+      break;
+    }
+  }
+
+  for (const s of G.stars) {
+    if (!s.got && Math.abs(s.x - h.x - HERO.w / 2) < 24 && Math.abs(s.y - h.y - HERO.h / 2) < 30) { s.got = true; G.got++; sparks(s.x, s.y, '#ffcf4a'); beep(880, 1320, 0.07, 'sine'); hud(); }
+  }
+  for (const b of G.bugs) {
+    if (b.dead) { b.dead += dt; continue; }
+    b.x += b.dir * b.speed * dt;
+    if (b.x < b.row.x + 14) b.dir = 1; else if (b.x > b.row.end - 14) b.dir = -1;
+    if (Math.abs(b.x - h.x - HERO.w / 2) > 24 || h.y + HERO.h < b.y - 18 || h.y > b.y) continue;
+    if (h.vy > 60 && h.y + HERO.h < b.y - 2) { b.dead = dt; h.vy = -430; G.squashed++; sparks(b.x, b.y - 8, '#ff6470'); beep(190, 90, 0.12); }
+    else hurt(h.x + HERO.w / 2 < b.x ? -1 : 1);
+  }
+  for (const p of G.sparks) { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 700 * dt; p.life -= dt; }
+  G.sparks = G.sparks.filter((p) => p.life > 0);
+  const near = G.rows.find((r) => r.y >= h.y + HERO.h - 1);
+  if (near) { const t = near.gate ? `${G.level.file}  ${near.func.name}()` : `${G.level.file}:${near.number}  ${near.func.name}()`; if ($('where').textContent !== t) $('where').textContent = t; }
+}
+
+function sparks(x, y, colour) { for (let i = 0; i < 12; i++) G.sparks.push({ x, y, colour, vx: Math.cos(i) * 170, vy: -130 + Math.sin(i * 2) * 130, life: 0.5 }); }
+
+function hurt(push, why = 'A bug got you.') {
+  if (G.safe) return;
+  G.hearts--; G.safe = 1.4; G.shake = 0.25; beep(170, 70, 0.22, 'sawtooth'); hud();
+  G.hero.vx = push * 420; G.hero.vy = -330;
+  if (!G.hearts) lost(why);
+}
+
+// ---- doors ----
+function ask(row) {
+  const { questions } = row.gate, item = questions[row.asked];
+  const title = row.boss ? `BOSS  ${'\u25a0'.repeat(questions.length - row.asked)}${'\u25a1'.repeat(row.asked)}` : 'LOCKED DOOR';
+  const note = el('div', 'Press the number, or click.', { className: 'note' });
+  const list = el('div', null, { className: 'list' });
+  const nodes = [el('p', title), el('h2', item.q)];
+  if (item.code) nodes.push(el('pre', item.code));
+  item.options.forEach((option, i) => {
+    const b = el('button', `${i + 1}  ${option}`);
+    b.onclick = () => {
+      if (list.dataset.done) return;
+      if (i !== item.answer) {
+        b.disabled = true; b.classList.add('wrong'); G.hearts--; G.mistakes++; hud(); beep(170, 70, 0.22, 'sawtooth');
+        note.textContent = 'Not that one. Look at the code again or try another.';
+        if (!G.hearts) lost(`It was: ${item.options[item.answer]}`);
+        return;
+      }
+      list.dataset.done = '1'; b.classList.add('right'); beep(520, 1040, 0.16, 'sine');
+      for (const other of list.children) if (other !== b) other.disabled = true;
+      note.textContent = item.why;
+      const next = el('button', 'Go on  \u21b5'); next.dataset.go = '1'; next.style.marginTop = '14px';
+      next.onclick = () => {
+        row.asked++;
+        if (row.asked < questions.length) return ask(row);
+        row.open = true; hide(); G.shake = 0.15; sparks(G.hero.x, G.hero.y + HERO.h, '#58d68d');
+        if (row.boss) won();
+      };
+      $('card').append(next); next.focus();
+    };
+    list.append(b);
+  });
+  const look = el('button', 'Look at the code (costs 1 star)');
+  look.disabled = !G.got; look.style.marginTop = '14px';
+  look.onclick = () => {
+    G.got--; hud(); look.remove();
+    // The missing line stays hidden, or the answer would be on screen.
+    const hidden = item.code ? item.options[item.answer] : null;
+    const text = row.func.lines.map((l) => l.map((s) => s[0]).join('')).map((l) => (l.trim() === hidden ? l.replace(hidden, '????????') : l)).join('\n');
+    note.before(el('pre', text));
+  };
+  show(...nodes, list, look, note);
+}
+
+// ---- screens ----
+function rank() { const missed = 3 - G.hearts; return missed === 0 && G.got >= G.stars.length * 0.6 ? 'A' : missed <= 1 ? 'B' : 'C'; }
+
+function won() {
+  const r = rank(); store.save(G.level.file, r); beep(660, 1320, 0.35, 'sine');
+  const last = G.index === DATA.levels.length - 1;
+  const list = el('div', null, { className: 'list' });
+  list.append(el('button', last ? 'Back to the menu' : 'Next level  \u21b5', { onclick: () => (last ? menu() : start(G.index + 1)) }));
+  list.append(el('button', 'Play it again', { onclick: () => start(G.index) }));
+  list.firstChild.dataset.go = '1';
+  show(el('h1', `${G.level.file} cleared`), el('p', `Rank ${r}. ${G.got} of ${G.stars.length} stars, ${G.squashed} bugs squashed, ${G.mistakes} wrong answers, ${Math.round(G.time)} seconds.`),
+    el('p', r === 'A' ? 'You know this file now.' : 'For rank A: lose no hearts and keep 6 of every 10 stars.'), list);
+}
+
+function lost(why) {
+  const list = el('div', null, { className: 'list' });
+  list.append(el('button', 'Try again  \u21b5', { onclick: () => start(G.index) }), el('button', 'Menu', { onclick: menu }));
+  list.firstChild.dataset.go = '1';
+  show(el('h1', 'Out of hearts'), el('p', why), list);
+}
+
+function menu() {
+  G = null; $('hud').hidden = $('pad').hidden = true;
+  const best = store.read(), list = el('div', null, { className: 'list' });
+  DATA.levels.forEach((level, i) => {
+    const b = el('button', null, { className: 'level', onclick: () => start(i) });
+    b.append(el('span', `${i + 1}  ${level.file}`), el('span', best[level.file] ? `rank ${best[level.file]}` : `${level.functions.length} door${level.functions.length > 1 ? 's' : ''}`));
+    list.append(b);
+  });
+  const how = el('p', null, { className: 'keys' });
+  how.append(el('kbd', '\u2190 \u2192'), ' run  ', el('kbd', 'space'), ' jump  ', el('kbd', '\u2193'), ' drop through a line. Land on bugs to squash them. A fall of more than 6 lines hurts. Read as you go: every door asks about the function above it.');
+  show(el('h1', DATA.title), how, list);
+}
+
+// ---- drawing ----
+function camera(ease) {
+  const vw = innerWidth, vh = innerHeight, h = G.hero;
+  const x = G.width < vw ? (G.width - vw) / 2 : Math.max(0, Math.min(G.width - vw, h.x - vw / 2));
+  G.cam.x += (x - G.cam.x) * ease; G.cam.y += (h.y - vh * 0.42 - G.cam.y) * ease;
+}
+
+function draw() {
+  const ratio = devicePixelRatio || 1, vw = innerWidth, vh = innerHeight;
+  if (canvas.width !== Math.round(vw * ratio) || canvas.height !== Math.round(vh * ratio)) { canvas.width = Math.round(vw * ratio); canvas.height = Math.round(vh * ratio); canvas.style.width = vw + 'px'; canvas.style.height = vh + 'px'; }
+  ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+  ctx.fillStyle = '#10131c'; ctx.fillRect(0, 0, vw, vh);
+  if (!G) return;
+  const shake = G.shake ? Math.sin(G.time * 90) * 5 : 0;
+  ctx.translate(-G.cam.x + shake, -G.cam.y);
+  ctx.fillStyle = '#0b0d14'; ctx.fillRect(-4000, G.cam.y, 4000, vh); ctx.fillRect(G.width, G.cam.y, 4000, vh);
+  ctx.textBaseline = 'top';
+  for (const r of G.rows) {
+    if (r.y < G.cam.y - ROW || r.y > G.cam.y + vh + ROW) continue;
+    if (r.gate) { gate(r); continue; }
+    ctx.fillStyle = '#1a2030'; ctx.fillRect(r.x, r.y, r.end - r.x, FONT + 9);
+    ctx.fillStyle = '#39445c'; ctx.fillRect(r.x, r.y, r.end - r.x, 2);
+    ctx.font = `${FONT}px ${FACE}`;
+    let x = PAD * CH;
+    for (const [text, kind] of r.spans) { ctx.fillStyle = COLOURS[kind]; ctx.fillText(text, x, r.y + 6); x += text.length * CH; }
+    ctx.font = `13px ${FACE}`; ctx.fillStyle = '#4d5870'; ctx.textAlign = 'right'; ctx.fillText(r.number, -10, r.y + 9); ctx.textAlign = 'left';
+  }
+  for (const s of G.stars) if (!s.got) star(s.x, s.y + Math.sin(G.time * 3 + s.x) * 3);
+  for (const b of G.bugs) if (!b.dead || b.dead < 0.3) bug(b);
+  if (!G.safe || Math.floor(G.time * 14) % 2) hero();
+  for (const p of G.sparks) { ctx.globalAlpha = Math.max(0, p.life * 2); ctx.fillStyle = p.colour; ctx.fillRect(p.x - 3, p.y - 3, 6, 6); }
+  ctx.globalAlpha = 1;
+}
+
+function gate(r) {
+  const colour = r.open ? '#2f5d45' : r.boss ? '#ff6470' : '#ffcf4a';
+  ctx.fillStyle = colour;
+  if (r.open) { ctx.fillRect(0, r.y, 40, 10); ctx.fillRect(G.width - 40, r.y, 40, 10); return; }
+  for (let x = 0; x < G.width; x += 28) ctx.fillRect(x, r.y, 18, 10);
+  ctx.font = `15px ${FACE}`; ctx.textAlign = 'center';
+  ctx.fillText(r.boss ? `BOSS: ${r.func.name}()` : `door: ${r.func.name}()`, Math.min(G.width / 2, G.cam.x + innerWidth / 2), r.y + 18);
+  ctx.textAlign = 'left';
+}
+
+function star(x, y) {
+  ctx.fillStyle = '#ffcf4a'; ctx.beginPath();
+  for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, d = i % 2 ? 4.5 : 10; ctx.lineTo(x + Math.cos(a) * d, y + Math.sin(a) * d); }
+  ctx.fill();
+}
+
+function bug(b) {
+  const flat = b.dead ? 0.25 : 1;
+  ctx.save(); ctx.translate(b.x, b.y); ctx.scale(b.dir, flat);
+  ctx.strokeStyle = '#ff6470'; ctx.lineWidth = 2; const leg = Math.sin(G.time * 18) * 2;
+  for (const x of [-7, 0, 7]) { ctx.beginPath(); ctx.moveTo(x, -6); ctx.lineTo(x + leg, 0); ctx.stroke(); }
+  ctx.fillStyle = '#ff6470'; ctx.beginPath(); ctx.ellipse(0, -10, 14, 9, 0, 0, 7); ctx.fill();
+  ctx.fillStyle = '#7a1f2b'; ctx.fillRect(-1, -19, 2, 17);
+  ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(9, -12, 3.5, 0, 7); ctx.fill(); ctx.fillStyle = '#10131c'; ctx.beginPath(); ctx.arc(10, -12, 1.6, 0, 7); ctx.fill();
+  ctx.restore();
+}
+
+function hero() {                                         // a little terminal window with legs
+  const h = G.hero, run = h.ground && Math.abs(h.vx) > 30 ? Math.sin(G.time * 22) * 5 : 0;
+  ctx.fillStyle = !h.ground && h.y - h.top > FALL ? '#ff6470' : '#6cb6ff';   // red: this landing will hurt
+  ctx.fillRect(h.x + 4 + run * 0.6, h.y + 23, 5, 7); ctx.fillRect(h.x + 13 - run * 0.6, h.y + 23, 5, 7);
+  ctx.beginPath(); ctx.roundRect(h.x - 2, h.y, 26, 24, 6); ctx.fill();
+  ctx.fillStyle = '#10131c'; ctx.beginPath(); ctx.roundRect(h.x + 1, h.y + 4, 20, 15, 3); ctx.fill();
+  ctx.fillStyle = '#58d68d'; const eye = h.x + 6 + h.face * 2; ctx.fillRect(eye, h.y + 8, 3, 7); ctx.fillRect(eye + 7, h.y + 8, 3, 7);
+}
+
+// ---- loop ----
+let last = 0, left = 0;
+function frame(now) {
+  left += Math.min(0.1, (now - last) / 1000 || 0); last = now;
+  while (left >= STEP) { if (!paused && G) step(STEP); left -= STEP; }
+  if (G && !paused) camera(0.12);
+  draw(); requestAnimationFrame(frame);
+}
+
+// ---- input ----
+const MAP = { ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right', Space: 'jump', ArrowUp: 'jump', KeyW: 'jump', ArrowDown: 'down', KeyS: 'down' };
+function press(key) { if (key === 'jump' && !keys.jump) jumpWanted = 0.12; if (key === 'down' && !keys.down) dropWanted = 0.12; keys[key] = true; }
+addEventListener('keydown', (e) => {
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if (paused) {
+    const go = document.querySelector('#card [data-go]');
+    if (/^[1-9]$/.test(e.key)) document.querySelectorAll('#card .list button')[e.key - 1]?.click();
+    else if (e.key === 'Enter' && go && document.activeElement !== go && !e.repeat) go.click();
+    return;
+  }
+  if (e.code === 'Escape') return menu();
+  if (MAP[e.code]) { e.preventDefault(); if (!e.repeat) press(MAP[e.code]); }
+});
+addEventListener('keyup', (e) => { if (MAP[e.code]) keys[MAP[e.code]] = false; });
+addEventListener('blur', releaseKeys);
+for (const b of document.querySelectorAll('#pad button')) {
+  b.onpointerdown = (e) => { e.preventDefault(); if (!paused) press(b.dataset.key); };
+  b.onpointerup = b.onpointercancel = b.onpointerleave = () => { keys[b.dataset.key] = false; };
+  b.oncontextmenu = (e) => e.preventDefault();
+}
+$('menu').onclick = menu;
+$('sound').onclick = () => { muted = !muted; $('sound').textContent = muted ? 'muted' : 'sound'; $('sound').blur(); };
+
+document.title = `${DATA.title} · repo-to-game`;
+menu(); requestAnimationFrame(frame);
+</script>
+</body>
+</html>

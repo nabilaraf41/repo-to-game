@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>repo-to-game: play a codebase</title>
+<meta name="description" content="Turn any Python repo into a platform game where the code is the level.">
+<style>
+body { margin:0; background:#10131c; color:#e8ecf5; font:17px/1.6 ui-monospace, "Cascadia Code", Consolas, Menlo, monospace; }
+main { max-width:760px; margin:auto; padding:48px 20px; }
+h1 { margin:0; font-size:34px; } p { color:#a9b3c7; } a { color:#6cb6ff; }
+img { width:100%; border-radius:12px; border:1px solid #2c3447; }
+.games { display:grid; gap:12px; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); margin:24px 0; }
+.games a { display:block; padding:18px; background:#191e2b; border:1px solid #2c3447; border-radius:12px; color:#ffcf4a; font-size:20px; text-decoration:none; }
+.games a:hover, .games a:focus-visible { border-color:#ffcf4a; outline:none; } .games small { display:block; color:#a9b3c7; font-size:14px; }
+pre { background:#191e2b; padding:16px; border-radius:12px; overflow:auto; } footer { font-size:14px; color:#8e99b0; margin-top:40px; }
+</style>
+</head>
+<body>
+<main>
+<h1>Play a codebase</h1>
+<p>Every platform is a real line of code. Every door asks about the function you just ran past.</p>
+<div class="games">
+<a href="flask.html">Flask<small>web framework</small></a>
+<a href="requests.html">Requests<small>HTTP for humans</small></a>
+<a href="click.html">Click<small>command line tools</small></a>
+</div>
+<img src="demo.gif" alt="A small robot climbing down lines of Python code">
+<p>Make one from your own Python repo:</p>
+<pre>pip install git+https://github.com/nabilaraf41/repo-to-game
+repo-to-game https://github.com/pallets/flask</pre>
+<p><a href="https://github.com/nabilaraf41/repo-to-game">Code on GitHub</a></p>
+<footer>The games contain parts of these projects, under their own licences: <a href="licences/flask.txt">Flask</a> and <a href="licences/click.txt">Click</a> (BSD-3-Clause), <a href="licences/requests.txt">Requests</a> (Apache-2.0). Those projects didn't make or endorse this.</footer>
+</main>
+</body>
+</html>
