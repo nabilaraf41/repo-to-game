@@ -1,0 +1,41 @@
+import argparse
+import os
+import re
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+from . import build
+
+
+def main(argv=None):
+    p = argparse.ArgumentParser(prog="repo-to-game", description="Turn a Python repo into a game you play in the browser.")
+    p.add_argument("repo", nargs="?", default=".", help="a folder, or a https:// git address (default: this folder)")
+    p.add_argument("-o", "--out", default="game.html", help="file to write (default: game.html)")
+    p.add_argument("--levels", type=int, default=8, help="most levels to make (default: 8)")
+    a = p.parse_args(argv)
+
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
+        root = Path(a.repo)
+        if re.match(r"https://", a.repo):
+            root = Path(tmp) / "repo"
+            done = subprocess.run(["git", "clone", "--quiet", "--depth", "1", "--", a.repo, str(root)],
+                                  env={**os.environ, "GIT_TERMINAL_PROMPT": "0"})  # fail instead of asking for a password
+            if done.returncode:
+                sys.exit("Couldn't download that repo.")
+            title = a.repo.rstrip("/").removesuffix(".git").rsplit("/", 1)[-1]
+        elif root.is_dir():
+            title = root.resolve().name
+        else:
+            sys.exit(f"{a.repo} is not a folder or a https:// address.")
+        html, levels = build(root, title, max_levels=max(1, a.levels))
+
+    if not levels:
+        sys.exit("No level found. It needs Python functions of 5 to 32 lines, and enough of them to ask questions.")
+    Path(a.out).write_text(html, encoding="utf-8")
+    print(f"{len(levels)} levels from {title}. Open {a.out} in your browser.")
+
+
+if __name__ == "__main__":
+    main()
