@@ -17,6 +17,7 @@ class Function:
     name: str
     source: list  # lines, without the common indent, docstring cut to its first line
     numbers: list  # line number in the file, one per line
+    statements: list  # which lines of source are a whole statement, or the whole first line of an if, for...
     params: tuple
     calls: set
     returns: list
@@ -42,12 +43,36 @@ def own_nodes(func):
             stack.extend(ast.iter_child_nodes(node))
 
 
+def functions_in(tree, owner=""):
+    """(name, node) for every function. Methods are named Class.method."""
+    for node in ast.iter_child_nodes(tree):
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            yield owner + node.name, node
+            yield from functions_in(node)
+        elif isinstance(node, ast.ClassDef):
+            yield from functions_in(node, node.name + ".")
+        else:
+            yield from functions_in(node, owner)
+
+
 def call_name(node):
     if isinstance(node.func, ast.Name):
         return node.func.id
     if isinstance(node.func, ast.Attribute):
         return node.func.attr
     return None
+
+
+def whole_statements(func, block, keep):
+    """Positions in the shortened source. Leaves out the docstring and anything spread over several lines."""
+    found = set()
+    for node in own_nodes(func):
+        if not isinstance(node, ast.stmt) or isinstance(node, ast.Expr) and isinstance(node.value, ast.Constant):
+            continue
+        line = node.lineno - func.lineno
+        if node.lineno == node.end_lineno or hasattr(node, "body") and block[line].endswith(":"):
+            found.add(line)
+    return [i for i, line in enumerate(keep) if line in found]
 
 
 def param_names(args):
@@ -117,19 +142,19 @@ def read_functions(root):
             continue  # Python 2, templates, broken files
         lines = text.split("\n")
         rel = os.path.relpath(path, root).replace(os.sep, "/")
-        for node in ast.walk(tree):
-            if not isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
-                continue
+        for name, node in functions_in(tree):
             block = [l.expandtabs(4).rstrip() for l in lines[node.lineno - 1:node.end_lineno]]
             block = [l[min(node.col_offset, len(l) - len(l.lstrip())):] for l in block]
             spans = colour("\n".join(block))
             keep = [i for i in range(len(block)) if i not in long_docstring(node)]
+            statements = whole_statements(node, block, keep)
             block, spans = [block[i] for i in keep], [spans[i] for i in keep]
             if not MIN_LINES <= len(block) <= MAX_LINES or max(map(len, block)) > MAX_WIDTH:
                 continue
             own = list(own_nodes(node))
             found.append(Function(
-                file=rel, name=node.name, source=block, numbers=[node.lineno + i for i in keep],
+                file=rel, name=name, source=block, numbers=[node.lineno + i for i in keep],
+                statements=statements,
                 params=param_names(node.args),
                 calls={c for n in ast.walk(node) if isinstance(n, ast.Call) for c in [call_name(n)] if c},
                 returns=sorted({ast.unparse(n.value) for n in own if isinstance(n, ast.Return) and n.value}),

@@ -16,19 +16,20 @@ def words(func):
     return set(re.findall(r"\w+", "\n".join(func.source)))
 
 
+def full_lines(func):
+    """{position: text} of lines that make sense on their own."""
+    lines = {i: func.source[i].strip() for i in func.statements}
+    return {i: l for i, l in lines.items() if 12 <= len(l) <= 64 and l[0] not in "#\"'@" and l[-1] not in "([{,\\"}
+
+
 def ask_missing_line(func, others, rng):
     stripped = [l.strip() for l in func.source]
-    first = 2 if func.doc else 1  # a docstring isn't code
-    good = [i for i in range(first, len(stripped) - 1)
-            if 12 <= len(stripped[i]) <= 64 and stripped.count(stripped[i]) == 1
-            and not stripped[i].startswith(("#", '"', "'")) and stripped[i][-1] not in "([{,\\"]
+    good = [i for i, l in full_lines(func).items() if 0 < i < len(stripped) - 1 and stripped.count(l) == 1]
     if not good:
         return None
     i = rng.choice(good)
-    block = stripped[i].endswith(":")
-    wrong = {l.strip() for o in others for l in o.source[1:]
-             if 12 <= len(l.strip()) <= 64 and l.strip().endswith(":") == block
-             and l.strip()[0] not in "#\"'" and l.strip()[-1] not in "([{,\\"} - set(stripped)
+    opens_block = stripped[i].endswith(":")
+    wrong = {l for o in others for l in full_lines(o).values() if l.endswith(":") == opens_block} - set(stripped)
     indent = func.source[i][:len(func.source[i]) - len(stripped[i])]
     code = "\n".join([func.source[i - 1], indent + "????????", func.source[i + 1]])
     return pick(rng, stripped[i], wrong, f"A bug ate a line of {func.name}(). Which one goes back?",
@@ -36,7 +37,8 @@ def ask_missing_line(func, others, rng):
 
 
 def ask_calls(func, others, rng):
-    ours = sorted(c for c in func.calls if len(c) > 2)
+    own_name = func.name.split(".")[-1]
+    ours = sorted(c for c in func.calls if len(c) > 2 and c != own_name)
     if not ours:
         return None
     seen = words(func)
@@ -50,7 +52,7 @@ def ask_params(func, others, rng):
     show = lambda p: "(" + ", ".join(p) + ")"
     wrong = {show(o.params) for o in others if set(o.params) != set(func.params)}
     return pick(rng, show(func.params), wrong, f"What does {func.name}() take in?",
-                f"def {func.name}{show(func.params)}")
+                f"{func.name}{show(func.params)}")
 
 
 def ask_returns(func, others, rng):
@@ -63,7 +65,7 @@ def ask_returns(func, others, rng):
 
 
 def ask_doc(func, others, rng):
-    if not 15 <= len(func.doc) <= 120 or func.name.lower() in func.doc.lower():
+    if not 15 <= len(func.doc) <= 120 or func.name.split(".")[-1].lower() in func.doc.lower():
         return None
     wrong = {o.name + "()" for o in others if o.doc != func.doc and o.name != func.name}
     return pick(rng, func.name + "()", wrong, f"Which function says this about itself?\n\u201c{func.doc}\u201d",

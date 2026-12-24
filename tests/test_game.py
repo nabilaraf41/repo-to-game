@@ -11,7 +11,10 @@ from repo_to_game.reader import read_functions
 SAMPLE = '''
 import os
 
-def load(path, *, strict=False):
+def load(
+    path,
+    *, strict: bool = False,
+) -> list:
     """Read the settings file.
 
     A long story that should not
@@ -71,9 +74,9 @@ class GameTest(unittest.TestCase):
 
     def test_reads_functions(self):
         found = {f.name: f for f in read_functions(self.root)}
-        self.assertEqual(set(found), {"load", "total", "label", "fetch", "show"})
+        self.assertEqual(set(found), {"load", "total", "Shop.label", "fetch", "show"})
         self.assertEqual(found["load"].params, ("path", "strict"))
-        self.assertEqual(found["label"].params, ("name", "*extra", "**options"))
+        self.assertEqual(found["Shop.label"].params, ("name", "*extra", "**options"))
         self.assertNotIn("long story", "\n".join(found["load"].source))
 
     def test_line_numbers_and_colours_match_the_file(self):
@@ -87,12 +90,12 @@ class GameTest(unittest.TestCase):
         tree = {n.name: n for n in ast.walk(ast.parse(SAMPLE)) if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef))}
         kinds = set()
         for name, q in self.questions():
-            body = ast.get_source_segment(SAMPLE, tree[name])
+            body = ast.get_source_segment(SAMPLE, tree[name.split('.')[-1]])
             right = q["options"][q["answer"]]
             wrong = [o for o in q["options"] if o != right]
             self.assertGreaterEqual(len(wrong), 2)
             self.assertEqual(len(set(q["options"])), len(q["options"]))
-            kind = re.sub(r"\w+\(\)|\n.*", "", q["q"])
+            kind = re.sub(r"[\w.]+\(\)|\n.*", "", q["q"])
             kinds.add(kind)
             if "call?" in q["q"]:
                 self.assertRegex(body, rf"\b{right[:-2]}\(")
@@ -105,8 +108,10 @@ class GameTest(unittest.TestCase):
                 self.assertEqual(lines[i + 1], after)
                 for w in wrong:
                     self.assertNotIn(w, lines)
+                for option in q["options"]:  # a complete line, not a piece of one
+                    ast.parse("async def f():\n while 1:\n  " + option + (" pass" if option.endswith(":") else ""))
             elif "return?" in q["q"]:
-                returned = [ast.unparse(n.value) for n in ast.walk(tree[name]) if isinstance(n, ast.Return)]
+                returned = [ast.unparse(n.value) for n in ast.walk(tree[name.split('.')[-1]]) if isinstance(n, ast.Return)]
                 self.assertIn(right, returned)
                 self.assertFalse(set(wrong) & set(returned))
         self.assertEqual(len(kinds), 5, kinds)
