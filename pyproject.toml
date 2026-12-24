@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "repo-to-game"
+version = "0.1.0"
+description = "Turn a Python repo into a platform game where the code is the level"
+readme = "README.md"
+license = "MIT"
+authors = [{name = "MD Anwar Nabil Araf"}]
+requires-python = ">=3.10"
+
+[project.urls]
+Homepage = "https://github.com/nabilaraf41/repo-to-game"
+
+[project.scripts]
+repo-to-game = "repo_to_game.__main__:main"
+
+[tool.setuptools]
+packages = ["repo_to_game"]
+package-data = {repo_to_game = ["game.html"]}
