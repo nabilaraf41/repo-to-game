@@ -39,7 +39,7 @@ button:disabled { opacity:.45; cursor:default; }
   <span id="hearts"></span><span id="stars"></span><span class="where" id="where"></span>
   <button id="sound" aria-label="Sound">sound</button><button id="menu">menu</button>
 </div>
-<div id="pad" hidden><div><button data-key="left" aria-label="Left">&larr;</button><button data-key="right" aria-label="Right">&rarr;</button></div><button data-key="jump" aria-label="Jump">&uarr;</button></div>
+<div id="pad" hidden><div><button data-key="left" aria-label="Left">&larr;</button><button data-key="right" aria-label="Right">&rarr;</button></div><div><button data-key="down" aria-label="Drop down">&darr;</button><button data-key="jump" aria-label="Jump">&uarr;</button></div></div>
 <div class="screen" id="screen"><div class="card" id="card" role="dialog" aria-live="polite"></div></div>
 <script id="data" type="application/json">__GAME_DATA__</script>
 <script>
@@ -51,6 +51,7 @@ const canvas = $('c'), ctx = canvas.getContext('2d');
 // ---- sizes and physics (pixels, seconds) ----
 const FONT = 22, ROW = 58, PAD = 3;                    // PAD: empty characters left and right of the code
 const HERO = { w: 22, h: 30 }, SPEED = 300, GRAVITY = 1900, JUMP = 640, STEP = 1 / 120;
+const FALL = 6.5 * ROW;                                // a longer fall costs a heart
 const COLOURS = { '': '#d5dbe8', k: '#ff8b7e', s: '#9ddb7c', c: '#7d89a1', n: '#7cc7ff', d: '#ffcf4a' };
 const FACE = 'ui-monospace, "Cascadia Code", Consolas, Menlo, monospace';
 ctx.font = `${FONT}px ${FACE}`;
@@ -58,14 +59,14 @@ const CH = ctx.measureText('M').width;
 
 let G = null;                 // the level being played
 let paused = true;
-const keys = { left: false, right: false, jump: false };
-let jumpWanted = 0;
+const keys = { left: false, right: false, jump: false, down: false };
+let jumpWanted = 0, dropWanted = 0;
 
 // ---- small helpers ----
 function el(tag, text, props = {}) { const e = Object.assign(document.createElement(tag), props); if (text != null) e.textContent = text; return e; }
 function show(...nodes) { $('card').replaceChildren(...nodes); $('screen').hidden = false; $('screen').scrollTop = 0; paused = true; releaseKeys(); }
 function hide() { $('screen').hidden = true; paused = false; canvas.focus?.(); }
-function releaseKeys() { keys.left = keys.right = keys.jump = false; jumpWanted = 0; }
+function releaseKeys() { keys.left = keys.right = keys.jump = keys.down = false; jumpWanted = dropWanted = 0; }
 const store = {
   key: 'repo-to-game:' + DATA.title,
   read() { try { return JSON.parse(localStorage.getItem(this.key)) || {}; } catch { return {}; } },
@@ -93,13 +94,15 @@ function start(index) {
   const rows = [], bugs = [], stars = [];
   let y = 200;
   for (const f of level.functions) {
+    let blank = false;
     f.lines.forEach((spans, i) => {
-      y += ROW;
-      const text = spans.map((s) => s[0]).join('');
-      if (!text.trim()) return;
+      const text = spans.map((s) => s[0]).join(''), wasBlank = blank;
+      blank = !text.trim();
+      if (!(blank && wasBlank)) y += ROW;                 // ten blank lines are one gap
+      if (blank) return;
       const indent = text.length - text.trimStart().length;
-      // The first line touches the left wall. Every line leaves room to drop off at the right.
-      const row = { y, x: i ? (PAD + indent) * CH : 0, end: (PAD + text.length) * CH, spans, number: f.numbers[i], func: f };
+      // The first line is a floor from wall to wall, so nobody falls past a function.
+      const row = { y, x: i ? (PAD + indent) * CH : 0, end: i ? (PAD + text.length) * CH : width, spans, number: f.numbers[i], func: f };
       rows.push(row);
       const wide = row.end - row.x > 9 * CH;
       if (i > 1 && wide && (/\b(TODO|FIXME|XXX|HACK)\b/.test(text) || roll() < 0.2)) {
@@ -113,7 +116,7 @@ function start(index) {
     y += ROW * 0.6;
   }
   G = { index, level, width, height: y + 300, rows, bugs, stars, hearts: 3, got: 0, squashed: 0, mistakes: 0, time: 0, safe: 0, shake: 0, sparks: [],
-        hero: { x: PAD * CH, y: 200 + ROW - HERO.h, vx: 0, vy: 0, ground: rows[0], face: 1, coyote: 0 }, cam: { x: 0, y: 0 } };
+        hero: { x: (PAD + 7) * CH, y: 200 + ROW - HERO.h, vx: 0, vy: 0, ground: rows[0], face: 1, coyote: 0, top: 0 }, cam: { x: 0, y: 0 } };
   camera(1);
   $('hud').hidden = $('pad').hidden = false;
   hud(); hide();
@@ -136,15 +139,21 @@ function step(dt) {
   h.coyote = h.ground ? 0.09 : Math.max(0, h.coyote - dt);
   jumpWanted = Math.max(0, jumpWanted - dt);
   if (jumpWanted && h.coyote) { h.vy = -JUMP; h.ground = null; h.coyote = jumpWanted = 0; beep(260, 520); }
+  dropWanted = Math.max(0, dropWanted - dt);
+  if (dropWanted && h.ground) { h.top = h.y; h.y += 2; h.ground = null; h.coyote = dropWanted = 0; beep(300, 200, 0.05); }
   if (!keys.jump && h.vy < -260) h.vy = -260;            // let go early, jump lower
   h.vy = Math.min(900, h.vy + GRAVITY * dt);
 
   const before = h.y + HERO.h, after = before + h.vy * dt;
-  h.y += h.vy * dt; h.ground = null;
+  h.y += h.vy * dt;
+  h.top = h.ground ? h.y : Math.min(h.top, h.y);          // the highest point of this fall
+  h.ground = null;
   if (h.vy >= 0) {
     for (const r of G.rows) {                             // platforms only stop you from above
       if (r.open || before > r.y + 0.01 || after < r.y || h.x + HERO.w <= r.x || h.x >= r.end) continue;
       h.y = r.y - HERO.h; h.vy = 0; h.ground = r;
+      if (h.y - h.top > FALL) { h.top = h.y; hurt(0, 'That fall was too long.'); if (!G.hearts) return; h.ground = r; h.vy = 0; h.y = r.y - HERO.h; }
+      h.top = h.y;
       if (r.gate) { ask(r); return; }
       break;
     }
@@ -169,11 +178,11 @@ function step(dt) {
 
 function sparks(x, y, colour) { for (let i = 0; i < 12; i++) G.sparks.push({ x, y, colour, vx: Math.cos(i) * 170, vy: -130 + Math.sin(i * 2) * 130, life: 0.5 }); }
 
-function hurt(push) {
+function hurt(push, why = 'A bug got you.') {
   if (G.safe) return;
   G.hearts--; G.safe = 1.4; G.shake = 0.25; beep(170, 70, 0.22, 'sawtooth'); hud();
   G.hero.vx = push * 420; G.hero.vy = -330;
-  if (!G.hearts) lost('A bug got you.');
+  if (!G.hearts) lost(why);
 }
 
 // ---- doors ----
@@ -250,7 +259,7 @@ function menu() {
     list.append(b);
   });
   const how = el('p', null, { className: 'keys' });
-  how.append(el('kbd', '\u2190 \u2192'), ' run  ', el('kbd', 'space'), ' jump. Climb down the code. Jump on bugs. Read as you go: every door asks about the function above it.');
+  how.append(el('kbd', '\u2190 \u2192'), ' run  ', el('kbd', 'space'), ' jump  ', el('kbd', '\u2193'), ' drop through a line. Land on bugs to squash them. A fall of more than 6 lines hurts. Read as you go: every door asks about the function above it.');
   show(el('h1', DATA.title), how, list);
 }
 
@@ -317,7 +326,7 @@ function bug(b) {
 
 function hero() {                                         // a little terminal window with legs
   const h = G.hero, run = h.ground && Math.abs(h.vx) > 30 ? Math.sin(G.time * 22) * 5 : 0;
-  ctx.fillStyle = '#6cb6ff';
+  ctx.fillStyle = !h.ground && h.y - h.top > FALL ? '#ff6470' : '#6cb6ff';   // red: this landing will hurt
   ctx.fillRect(h.x + 4 + run * 0.6, h.y + 23, 5, 7); ctx.fillRect(h.x + 13 - run * 0.6, h.y + 23, 5, 7);
   ctx.beginPath(); ctx.roundRect(h.x - 2, h.y, 26, 24, 6); ctx.fill();
   ctx.fillStyle = '#10131c'; ctx.beginPath(); ctx.roundRect(h.x + 1, h.y + 4, 20, 15, 3); ctx.fill();
@@ -334,8 +343,8 @@ function frame(now) {
 }
 
 // ---- input ----
-const MAP = { ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right', Space: 'jump', ArrowUp: 'jump', KeyW: 'jump' };
-function press(key) { if (key === 'jump' && !keys.jump) jumpWanted = 0.12; keys[key] = true; }
+const MAP = { ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right', Space: 'jump', ArrowUp: 'jump', KeyW: 'jump', ArrowDown: 'down', KeyS: 'down' };
+function press(key) { if (key === 'jump' && !keys.jump) jumpWanted = 0.12; if (key === 'down' && !keys.down) dropWanted = 0.12; keys[key] = true; }
 addEventListener('keydown', (e) => {
   if (e.ctrlKey || e.metaKey || e.altKey) return;
   if (paused) {
