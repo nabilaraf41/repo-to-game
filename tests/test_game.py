@@ -131,6 +131,11 @@ class GameTest(unittest.TestCase):
         (self.root / "bad.py").write_bytes(b"\xff\xfe\x00")
         self.assertEqual(make_levels(self.root), [])
 
+    def test_skips_a_file_python_cannot_parse(self):
+        before = make_levels(self.root)
+        (self.root / "generated.py").write_text("x = " + "(" * 5000 + ")" * 5000, encoding="utf-8")
+        self.assertEqual(make_levels(self.root), before)
+
     def test_quiet_about_warnings_in_other_peoples_code(self):
         (self.root / "old.py").write_text('pattern = "\\d+"\n', encoding="utf-8")
         with warnings.catch_warnings(record=True) as seen:

@@ -141,8 +141,8 @@ def read_functions(root):
             with warnings.catch_warnings():
                 warnings.simplefilter("ignore")  # "invalid escape sequence" and so on: not the player's problem
                 tree = ast.parse(text)
-        except (SyntaxError, UnicodeDecodeError, ValueError, OSError):
-            continue  # Python 2, templates, broken files
+        except (SyntaxError, UnicodeDecodeError, ValueError, OSError, MemoryError, RecursionError):
+            continue  # Python 2, templates, broken files, generated files nested too deep for the parser
         lines = text.split("\n")
         rel = os.path.relpath(path, root).replace(os.sep, "/")
         for name, node in functions_in(tree):
