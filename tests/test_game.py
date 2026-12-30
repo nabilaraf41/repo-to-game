@@ -7,6 +7,7 @@ import tempfile
 import unittest
 import warnings
 from pathlib import Path
+from unittest import mock
 
 from repo_to_game import build, make_levels
 from repo_to_game.__main__ import main
@@ -151,6 +152,11 @@ class GameTest(unittest.TestCase):
         with contextlib.redirect_stdout(io.StringIO()):
             main([str(self.root), "-o", str(out)])
         self.assertIn("<html", out.read_text(encoding="utf-8"))
+
+    def test_says_so_when_git_is_missing(self):
+        with mock.patch("subprocess.run", side_effect=FileNotFoundError), self.assertRaises(SystemExit) as stop:
+            main(["https://example.com/some/repo"])
+        self.assertIn("needs git", str(stop.exception))
 
 
 if __name__ == "__main__":

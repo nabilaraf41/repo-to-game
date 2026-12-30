@@ -20,8 +20,11 @@ def main(argv=None):
         root = Path(a.repo)
         if re.match(r"https://", a.repo):
             root = Path(tmp) / "repo"
-            done = subprocess.run(["git", "clone", "--quiet", "--depth", "1", "--", a.repo, str(root)],
-                                  env={**os.environ, "GIT_TERMINAL_PROMPT": "0"})  # fail instead of asking for a password
+            try:
+                done = subprocess.run(["git", "clone", "--quiet", "--depth", "1", "--", a.repo, str(root)],
+                                      env={**os.environ, "GIT_TERMINAL_PROMPT": "0"})  # fail instead of asking for a password
+            except FileNotFoundError:
+                sys.exit("Downloading a repo needs git. Install it, or give me a folder instead.")
             if done.returncode:
                 sys.exit("Couldn't download that repo.")
             title = a.repo.rstrip("/").removesuffix(".git").rsplit("/", 1)[-1]
