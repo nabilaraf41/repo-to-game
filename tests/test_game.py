@@ -138,8 +138,9 @@ class GameTest(unittest.TestCase):
     def test_skips_a_file_python_cannot_parse(self):
         before = make_levels(self.root)
         (self.root / "generated.py").write_text("x = " + "-" * 20000 + "1", encoding="utf-8")
-        long_sum = " + ".join(["'a'"] * 5000)
-        (self.root / "long_sum.py").write_text(f"def f(a):\n    b = a\n    c = b\n    d = c\n    return (\n{long_sum}\n)\n", encoding="utf-8")
+        for terms in (1500, 5000):  # the first one parses everywhere, but is too deep to walk through
+            long_sum = " + ".join(["1"] * terms)
+            (self.root / f"sum{terms}.py").write_text(f"def f(a):\n    b = a\n    c = b\n    d = c\n    return (\n{long_sum}\n)\n", encoding="utf-8")
         self.assertEqual(make_levels(self.root), before)
 
     def test_quiet_about_warnings_in_other_peoples_code(self):

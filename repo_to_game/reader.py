@@ -136,32 +136,37 @@ def read_functions(root):
     found = []
     for path in python_files(root):
         try:
-            with tokenize.open(path) as f:
-                text = f.read()
-            with warnings.catch_warnings():
-                warnings.simplefilter("ignore")  # "invalid escape sequence" and so on: not the player's problem
-                tree = ast.parse(text)
+            found += read_file(path, os.path.relpath(path, root).replace(os.sep, "/"))
         except (SyntaxError, UnicodeDecodeError, ValueError, OSError, MemoryError, RecursionError):
-            continue  # Python 2, templates, broken files, generated files nested too deep for the parser
-        lines = text.split("\n")
-        rel = os.path.relpath(path, root).replace(os.sep, "/")
-        for name, node in functions_in(tree):
-            block = [l.expandtabs(4).rstrip() for l in lines[node.lineno - 1:node.end_lineno]]
-            block = [l[min(node.col_offset, len(l) - len(l.lstrip())):] for l in block]
-            spans = colour("\n".join(block))
-            keep = [i for i in range(len(block)) if i not in long_docstring(node)]
-            statements = whole_statements(node, block, keep)
-            block, spans = [block[i] for i in keep], [spans[i] for i in keep]
-            if not MIN_LINES <= len(block) <= MAX_LINES or max(map(len, block)) > MAX_WIDTH:
-                continue
-            own = list(own_nodes(node))
-            found.append(Function(
-                file=rel, name=name, source=block, numbers=[node.lineno + i for i in keep],
-                statements=statements,
-                params=param_names(node.args),
-                calls={c for n in ast.walk(node) if isinstance(n, ast.Call) for c in [call_name(n)] if c},
-                returns=sorted({ast.unparse(n.value) for n in own if isinstance(n, ast.Return) and n.value}),
-                doc=(ast.get_docstring(node) or "").split("\n")[0].strip(),
-                spans=spans,
-            ))
+            continue  # Python 2, templates, broken files, generated files nested too deep
+    return found
+
+
+def read_file(path, rel):
+    with tokenize.open(path) as f:
+        text = f.read()
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")  # "invalid escape sequence" and so on: not the player's problem
+        tree = ast.parse(text)
+    lines = text.split("\n")
+    found = []
+    for name, node in functions_in(tree):
+        block = [l.expandtabs(4).rstrip() for l in lines[node.lineno - 1:node.end_lineno]]
+        block = [l[min(node.col_offset, len(l) - len(l.lstrip())):] for l in block]
+        spans = colour("\n".join(block))
+        keep = [i for i in range(len(block)) if i not in long_docstring(node)]
+        statements = whole_statements(node, block, keep)
+        block, spans = [block[i] for i in keep], [spans[i] for i in keep]
+        if not MIN_LINES <= len(block) <= MAX_LINES or max(map(len, block)) > MAX_WIDTH:
+            continue
+        own = list(own_nodes(node))
+        found.append(Function(
+            file=rel, name=name, source=block, numbers=[node.lineno + i for i in keep],
+            statements=statements,
+            params=param_names(node.args),
+            calls={c for n in ast.walk(node) if isinstance(n, ast.Call) for c in [call_name(n)] if c},
+            returns=sorted({ast.unparse(n.value) for n in own if isinstance(n, ast.Return) and n.value}),
+            doc=(ast.get_docstring(node) or "").split("\n")[0].strip(),
+            spans=spans,
+        ))
     return found
