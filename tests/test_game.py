@@ -3,6 +3,7 @@ import json
 import re
 import tempfile
 import unittest
+import warnings
 from pathlib import Path
 
 from repo_to_game import build, make_levels
@@ -129,6 +130,13 @@ class GameTest(unittest.TestCase):
         (self.root / "shop.py").write_text("print 'python 2'", encoding="utf-8")
         (self.root / "bad.py").write_bytes(b"\xff\xfe\x00")
         self.assertEqual(make_levels(self.root), [])
+
+    def test_quiet_about_warnings_in_other_peoples_code(self):
+        (self.root / "old.py").write_text('pattern = "\\d+"\n', encoding="utf-8")
+        with warnings.catch_warnings(record=True) as seen:
+            warnings.simplefilter("always")
+            make_levels(self.root)
+        self.assertEqual([str(w.message) for w in seen if issubclass(w.category, (SyntaxWarning, DeprecationWarning))], [])
 
 
 if __name__ == "__main__":

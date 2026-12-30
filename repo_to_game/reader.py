@@ -4,6 +4,7 @@ import io
 import keyword
 import os
 import tokenize
+import warnings
 from dataclasses import dataclass, field
 
 SKIP_DIRS = {"venv", "env", "node_modules", "build", "dist", "site-packages", "tests", "test", "docs", "examples", "vendor"}
@@ -137,7 +138,9 @@ def read_functions(root):
         try:
             with tokenize.open(path) as f:
                 text = f.read()
-            tree = ast.parse(text)
+            with warnings.catch_warnings():
+                warnings.simplefilter("ignore")  # "invalid escape sequence" and so on: not the player's problem
+                tree = ast.parse(text)
         except (SyntaxError, UnicodeDecodeError, ValueError, OSError):
             continue  # Python 2, templates, broken files
         lines = text.split("\n")
