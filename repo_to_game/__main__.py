@@ -33,6 +33,7 @@ def main(argv=None):
 
     if not levels:
         sys.exit("No level found. It needs Python functions of 5 to 32 lines, and enough of them to ask questions.")
+    Path(a.out).parent.mkdir(parents=True, exist_ok=True)
     Path(a.out).write_text(html, encoding="utf-8")
     print(f"{len(levels)} levels from {title}. Open {a.out} in your browser.")
 

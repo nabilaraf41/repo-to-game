@@ -1,4 +1,6 @@
 import ast
+import contextlib
+import io
 import json
 import re
 import tempfile
@@ -7,6 +9,7 @@ import warnings
 from pathlib import Path
 
 from repo_to_game import build, make_levels
+from repo_to_game.__main__ import main
 from repo_to_game.reader import read_functions
 
 SAMPLE = '''
@@ -142,6 +145,12 @@ class GameTest(unittest.TestCase):
             warnings.simplefilter("always")
             make_levels(self.root)
         self.assertEqual([str(w.message) for w in seen if issubclass(w.category, (SyntaxWarning, DeprecationWarning))], [])
+
+    def test_makes_the_output_folder(self):
+        out = self.root / "games" / "new" / "shop.html"
+        with contextlib.redirect_stdout(io.StringIO()):
+            main([str(self.root), "-o", str(out)])
+        self.assertIn("<html", out.read_text(encoding="utf-8"))
 
 
 if __name__ == "__main__":
