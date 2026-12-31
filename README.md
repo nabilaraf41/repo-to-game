@@ -18,6 +18,7 @@ Every platform is a real line from the repo. Doors block the way after each func
 pip install git+https://github.com/nabilaraf41/repo-to-game
 repo-to-game                                   # this folder
 repo-to-game https://github.com/pallets/flask  # or any public repo
+repo-to-game --only src/api                    # only the part you care about
 ```
 
 You get one file, `game.html`. Open it in a browser. It works offline and has no dependencies. Python 3.10+.
