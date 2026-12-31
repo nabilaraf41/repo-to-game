@@ -156,6 +156,27 @@ class GameTest(unittest.TestCase):
             main([str(self.root), "-o", str(out)])
         self.assertIn("<html", out.read_text(encoding="utf-8"))
 
+    def test_only_makes_levels_from_that_part(self):
+        for folder in ("src/api", "web"):
+            (self.root / folder).mkdir(parents=True)
+            (self.root / folder / "code.py").write_text(SAMPLE.replace("amount", folder[-3:]), encoding="utf-8")
+        for only in ("src/api", "src/api/", "./src/api", "src\\api", "src/api/code.py"):
+            self.assertEqual([l["file"] for l in make_levels(self.root, only=only)], ["src/api/code.py"], only)
+        self.assertEqual(len(make_levels(self.root)), 3)
+        self.assertEqual(len(make_levels(self.root, only=".")), 3)
+
+    def test_only_still_takes_wrong_answers_from_the_whole_repo(self):
+        (self.root / "one.py").write_text("def add_up(rows):\n    size = 2\n    total = 3\n    size = size or 1\n    return total\n", encoding="utf-8")
+        self.assertEqual([l["file"] for l in make_levels(self.root, only="one.py")], ["one.py"])
+        (self.root / "shop.py").unlink()  # alone, it has nothing to take wrong answers from
+        self.assertEqual(make_levels(self.root, only="one.py"), [])
+
+    def test_only_with_a_typo_names_the_folder(self):
+        with self.assertRaises(SystemExit) as stop:
+            main([str(self.root), "--only", "scr/api", "-o", str(self.root / "game.html")])
+        self.assertIn("scr/api", str(stop.exception))
+        self.assertFalse((self.root / "game.html").exists())
+
     def test_says_so_when_git_is_missing(self):
         with mock.patch("subprocess.run", side_effect=FileNotFoundError), self.assertRaises(SystemExit) as stop:
             main(["https://example.com/some/repo"])

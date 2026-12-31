@@ -14,6 +14,7 @@ def main(argv=None):
     p.add_argument("repo", nargs="?", default=".", help="a folder, or a https:// git address (default: this folder)")
     p.add_argument("-o", "--out", default="game.html", help="file to write (default: game.html)")
     p.add_argument("--levels", type=int, default=8, help="most levels to make (default: 8)")
+    p.add_argument("--only", default="", metavar="PATH", help="only make levels from files whose path starts with this, like src/api")
     a = p.parse_args(argv)
 
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
@@ -32,8 +33,11 @@ def main(argv=None):
             title = root.resolve().name
         else:
             sys.exit(f"{a.repo} is not a folder or a https:// address.")
-        html, levels = build(root, title, max_levels=max(1, a.levels))
+        html, levels = build(root, title, max_levels=max(1, a.levels), only=a.only)
 
+    if not levels and a.only:
+        sys.exit(f"No level found in {a.only}. Write the path from the top of the repo, like src/api. "
+                 "Tests, docs and examples are skipped.")
     if not levels:
         sys.exit("No level found. It needs Python functions of 5 to 32 lines, and enough of them to ask questions.")
     Path(a.out).parent.mkdir(parents=True, exist_ok=True)

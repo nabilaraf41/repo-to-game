@@ -11,12 +11,15 @@ BOSS_QUESTIONS = 3
 POOL = 200  # how many other functions to take wrong answers from
 
 
-def make_levels(root, max_levels=8, per_level=3, seed=0):
+def make_levels(root, max_levels=8, per_level=3, seed=0, only=""):
     rng = random.Random(seed)  # same repo, same game
     functions = read_functions(root)
     by_file = defaultdict(list)
+    only = only.replace("\\", "/").removeprefix("./")
+    only = "" if only == "." else only
     for f in functions:
-        by_file[f.file].append(f)
+        if f.file.startswith(only):
+            by_file[f.file].append(f)
     levels = []
     for file, funcs in by_file.items():
         ready = []
