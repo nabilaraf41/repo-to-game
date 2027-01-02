@@ -183,5 +183,12 @@ class GameTest(unittest.TestCase):
         self.assertIn("needs git", str(stop.exception))
 
 
+class Website(unittest.TestCase):
+    def test_site_loads_the_code_of_this_version(self):
+        top = Path(__file__).parent.parent
+        version = re.search(r'version = "(.+?)"', (top / "pyproject.toml").read_text(encoding="utf-8"))[1]
+        self.assertIn(f"repo-to-game@v{version}/", (top / "docs/play.html").read_text(encoding="utf-8"))
+
+
 if __name__ == "__main__":
     unittest.main()
