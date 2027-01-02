@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Play your repo</title>
+<style>
+body { margin:0; background:#10131c; color:#e8ecf5; font:17px/1.6 ui-monospace, "Cascadia Code", Consolas, Menlo, monospace; }
+main { max-width:640px; margin:auto; padding:48px 20px; } h1 { font-size:28px; overflow-wrap:anywhere; } p { color:#a9b3c7; } a { color:#6cb6ff; }
+</style>
+</head>
+<body>
+<main><h1 id="name">Play your repo</h1><p id="status" role="status">Starting...</p><p><a href="./">Back</a></p></main>
+<script type="module">
+// Runs the same Python code as the command line tool, in the browser. The repo's code is only read, never run.
+const CODE = 'https://cdn.jsdelivr.net/gh/nabilaraf41/repo-to-game@v0.3.0/repo_to_game/';
+const PYODIDE = 'https://cdn.jsdelivr.net/pyodide/v314.0.8/full/';
+const MAX_FILES = 150, MAX_BYTES = 300_000;
+const say = (text) => { document.getElementById('status').textContent = text; };
+class Problem extends Error {}
+
+async function get(url, as = 'text') {
+  const answer = await fetch(url);
+  if (!answer.ok) throw Object.assign(new Error(`${answer.status} for ${url}`), { status: answer.status });
+  return answer[as]();
+}
+
+async function listFiles(repo) {
+  try {
+    return (await get(`https://api.github.com/repos/${repo}/git/trees/HEAD?recursive=1`, 'json')).tree;
+  } catch (e) {
+    if (e.status === 404 || e.status === 409) throw new Problem("I can't find that repo. Check the link. Private and empty repos don't work here.");
+    if (e.status === 403 || e.status === 429) throw new Problem('GitHub allows only a few requests per hour from one address. Try again later.');
+    throw e;
+  }
+}
+
+async function make(repo) {
+  say('Looking at the files...');
+  const sizes = new Map((await listFiles(repo)).filter((f) => f.type === 'blob' && f.path.endsWith('.py')).map((f) => [f.path, f.size]));
+  if (!sizes.size) throw new Problem('No Python files in that repo. Other languages come later.');
+
+  say('Loading Python (about 10 MB the first time)...');
+  const { loadPyodide } = await import(PYODIDE + 'pyodide.mjs');
+  const python = await loadPyodide({ indexURL: PYODIDE });
+  const write = (path, data) => { python.FS.mkdirTree(path.slice(0, path.lastIndexOf('/'))); python.FS.writeFile(path, data); };
+  await Promise.all(['__init__.py', 'questions.py', 'reader.py', 'game.html'].map(async (f) => write('/app/repo_to_game/' + f, await get(CODE + f))));
+
+  // Empty files first, so the tool itself picks which ones are worth downloading.
+  for (const path of sizes.keys()) write('/repo/' + path, '');
+  const wanted = python.runPython(`
+import sys
+sys.path.insert(0, "/app")
+from repo_to_game import build
+from repo_to_game.reader import python_files
+[p.removeprefix("/repo/") for p in python_files("/repo")]
+`).toJs().filter((p) => sizes.get(p) <= MAX_BYTES).sort((a, b) => sizes.get(b) - sizes.get(a)).slice(0, MAX_FILES);
+
+  let done = 0, failed = 0;
+  const queue = [...wanted];
+  await Promise.all(Array.from({ length: 8 }, async () => {
+    for (let path; (path = queue.pop()); say(`Reading the code... ${++done} of ${wanted.length}`)) {
+      try { write('/repo/' + path, new Uint8Array(await get(`https://raw.githubusercontent.com/${repo}/HEAD/${path.split('/').map(encodeURIComponent).join('/')}`, 'arrayBuffer'))); } catch { failed++; }
+    }
+  }));
+  if (wanted.length && failed === wanted.length) throw new Error('no file could be downloaded');
+
+  say('Building the levels...');
+  python.globals.set('title', repo.split('/')[1]);
+  const [html, levels] = python.runPython('html, levels = build("/repo", title)\n(html, len(levels))').toJs();
+  if (!levels) throw new Problem('No level found. It needs Python functions of 5 to 32 lines, and enough of them to ask questions.');
+  return html;
+}
+
+const typed = (new URLSearchParams(location.search).get('repo') || '').trim();
+const found = typed.match(/^(?:(?:https?:\/\/)?(?:www\.)?github\.com\/)?([\w-]+\/[\w.-]+?)(?:\.git)?(?:[/?#].*)?$/i);
+if (!found) say("That doesn't look like a GitHub link. It should be like https://github.com/you/your-repo");
+else {
+  document.getElementById('name').textContent = found[1];
+  try {
+    const html = await make(found[1]);
+    document.open(); document.write(html); document.close();
+  } catch (e) {
+    console.error(e);
+    say(e instanceof Problem ? e.message : 'Something went wrong. Check your internet and reload the page.');
+  }
+}
+</script>
+</body>
+</html>

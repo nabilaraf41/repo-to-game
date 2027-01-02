@@ -12,6 +12,8 @@ h1 { margin:0; font-size:34px; } p { color:#a9b3c7; } a { color:#6cb6ff; }
 img { width:100%; border-radius:12px; border:1px solid #2c3447; }
 .games { display:grid; gap:12px; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); margin:24px 0; }
 .games a { display:block; padding:18px; background:#191e2b; border:1px solid #2c3447; border-radius:12px; color:#ffcf4a; font-size:20px; text-decoration:none; }
+form { display:flex; flex-wrap:wrap; gap:10px; margin:16px 0; } input, button { font:inherit; color:inherit; padding:12px 14px; background:#191e2b; border:1px solid #2c3447; border-radius:10px; } input { flex:1 1 260px; min-width:0; } button { color:#ffcf4a; cursor:pointer; } input:focus-visible, button:hover, button:focus-visible { border-color:#ffcf4a; outline:none; }
+h2 { margin:36px 0 0; font-size:20px; }
 .games a:hover, .games a:focus-visible { border-color:#ffcf4a; outline:none; } .games small { display:block; color:#a9b3c7; font-size:14px; }
 pre { background:#191e2b; padding:16px; border-radius:12px; overflow:auto; } footer { font-size:14px; color:#8e99b0; margin-top:40px; }
 </style>
@@ -20,15 +22,27 @@ pre { background:#191e2b; padding:16px; border-radius:12px; overflow:auto; } foo
 <main>
 <h1>Play a codebase</h1>
 <p>Every platform is a real line of code. Every door asks about the function you just ran past.</p>
+<h2>My projects</h2>
+<div class="games">
+<a href="nabil.html">Nabil's tools<small>8 levels, easy ones first</small></a>
+<a href="fmm-automation.html">fmm-automation<small>10 levels: the robot behind my gaming page</small></a>
+</div>
+<h2>Famous projects</h2>
 <div class="games">
 <a href="flask.html">Flask<small>web framework</small></a>
 <a href="requests.html">Requests<small>HTTP for humans</small></a>
 <a href="click.html">Click<small>command line tools</small></a>
 </div>
 <img src="demo.gif" alt="A small robot climbing down lines of Python code">
-<p>Make one from your own Python repo:</p>
+<h2>Your own project (optional)</h2>
+<form action="play.html">
+<input name="repo" aria-label="Link to your Python repo on GitHub" placeholder="https://github.com/you/your-repo" required autocapitalize="off" autocomplete="off" spellcheck="false">
+<button>Play it</button>
+</form>
+<p>For public Python repos. The game is made in your browser, so the first time downloads about 10 MB.</p>
+<p>Private repo? Make the game on your PC:</p>
 <pre>pip install git+https://github.com/nabilaraf41/repo-to-game
-repo-to-game https://github.com/pallets/flask</pre>
+repo-to-game path/to/your/project</pre>
 <p><a href="https://github.com/nabilaraf41/repo-to-game">Code on GitHub</a></p>
 <footer>The games contain parts of these projects, under their own licences: <a href="licences/flask.txt">Flask</a> and <a href="licences/click.txt">Click</a> (BSD-3-Clause), <a href="licences/requests.txt">Requests</a> (Apache-2.0). Those projects didn't make or endorse this.</footer>
 </main>
