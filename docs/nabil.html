@@ -1,0 +1,381 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>repo-to-game</title>
+<style>
+:root { --bg:#10131c; --panel:#191e2b; --line:#2c3447; --ink:#e8ecf5; --dim:#8e99b0; --gold:#ffcf4a; --red:#ff6470; --green:#58d68d; --blue:#6cb6ff; }
+* { box-sizing:border-box; }
+html, body { margin:0; height:100%; overflow:hidden; background:var(--bg); color:var(--ink); font:16px/1.5 ui-monospace, "Cascadia Code", Consolas, Menlo, monospace; }
+canvas { display:block; position:fixed; inset:0; touch-action:none; }
+button { font:inherit; color:inherit; background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:12px 16px; cursor:pointer; text-align:left; }
+button:hover:not(:disabled), button:focus-visible { border-color:var(--gold); outline:none; }
+button:disabled { opacity:.45; cursor:default; }
+#hud { position:fixed; inset:0 0 auto; display:flex; gap:18px; align-items:center; padding:10px 16px; background:linear-gradient(#10131cf2,#10131c00); pointer-events:none; }
+#hud button { pointer-events:auto; padding:4px 12px; }
+#hud .where { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--dim); }
+#hearts { color:var(--red); letter-spacing:3px; } #stars { color:var(--gold); }
+.screen { position:fixed; inset:0; display:flex; align-items:safe center; justify-content:center; padding:20px; background:#0a0c12cc; overflow:auto; }
+.card { width:min(680px,100%); background:var(--bg); border:1px solid var(--line); border-radius:16px; padding:26px; }
+.card h1, .card h2 { margin:0 0 6px; line-height:1.25; overflow-wrap:anywhere; } .card h2 { font-size:20px; white-space:pre-line; }
+.card p { margin:0 0 16px; color:var(--dim); }
+.card pre { background:var(--panel); border-radius:10px; padding:14px; overflow:auto; margin:12px 0; font-size:14px; }
+.button { display:block; margin-top:10px; padding:12px 16px; color:var(--gold); background:var(--panel); border:1px solid var(--line); border-radius:10px; text-decoration:none; }
+.button:hover, .button:focus-visible { border-color:var(--gold); outline:none; }
+.list { display:grid; gap:10px; margin-top:14px; } .list button { width:100%; overflow-wrap:anywhere; }
+.level { display:flex; justify-content:space-between; gap:12px; } .level span:last-child { color:var(--gold); white-space:nowrap; }
+.right { border-color:var(--green)!important; opacity:1!important; } .wrong { border-color:var(--red)!important; }
+.note { min-height:24px; margin-top:14px; color:var(--dim); }
+.keys { font-size:14px; } kbd { background:var(--panel); border:1px solid var(--line); border-radius:5px; padding:1px 7px; color:var(--ink); }
+#pad { position:fixed; inset:auto 0 0; display:none; justify-content:space-between; padding:16px 16px calc(16px + env(safe-area-inset-bottom)); pointer-events:none; }
+#pad button { pointer-events:auto; width:68px; height:68px; text-align:center; font-size:24px; background:#191e2bcc; touch-action:none; user-select:none; -webkit-user-select:none; }
+#pad div { display:flex; gap:12px; }
+@media (pointer:coarse) { #pad { display:flex; } }
+[hidden] { display:none!important; }
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="Game"></canvas>
+<div id="hud" hidden>
+  <span id="hearts"></span><span id="stars"></span><span class="where" id="where"></span>
+  <button id="sound" aria-label="Sound">sound</button><button id="menu">menu</button>
+</div>
+<div id="pad" hidden><div><button data-key="left" aria-label="Left">&larr;</button><button data-key="right" aria-label="Right">&rarr;</button></div><div><button data-key="down" aria-label="Drop down">&darr;</button><button data-key="jump" aria-label="Jump">&uarr;</button></div></div>
+<div class="screen" id="screen"><div class="card" id="card" role="dialog" aria-live="polite"></div></div>
+<script id="data" type="application/json">{"title": "Nabil's tools", "levels": [{"file": "checked-claude-skills/check.py", "functions": [{"name": "short", "numbers": [17, 18, 19, 20, 21], "lines": [[["def", "k"], [" ", ""], ["short", "d"], ["(n):", ""]], [["    ", ""], ["\"\"\"1234 -> 1.2k, 45678 -> 46k. Rounded, because the exact number is old by tomorrow.\"\"\"", "s"]], [["    ", ""], ["if", "k"], [" n \u003c ", ""], ["1000", "n"], [":", ""]], [["        ", ""], ["return", "k"], [" str(n)", ""]], [["    ", ""], ["return", "k"], [" ", ""], ["f\"", "s"], ["{n / ", ""], ["1000", "n"], [":", ""], [".1f", "s"], ["}", ""], ["k\"", "s"], [".replace(", ""], ["\".0k\"", "s"], [", ", ""], ["\"k\"", "s"], [") ", ""], ["if", "k"], [" n \u003c ", ""], ["9950", "n"], [" ", ""], ["else", "k"], [" ", ""], ["f\"", "s"], ["{n / ", ""], ["1000", "n"], [":", ""], [".0f", "s"], ["}", ""], ["k\"", "s"]]], "questions": [{"q": "What does short() take in?", "code": null, "options": ["(node)", "(n)", "(path)", "(argv)"], "answer": 1, "why": "short(n)"}, {"q": "Which of these does short() call?", "code": null, "options": ["search()", "replace()", "sorted()", "tracked_files()"], "answer": 1, "why": "replace() is in there. The others never appear in it."}, {"q": "What can short() return?", "code": null, "options": ["str(n)", "f'licence is {licence}'", "template(node.value)", "tuple((n for n in names if n not in ('self', 'cls')))"], "answer": 0, "why": "return str(n)"}]}]}, {"file": "free-ai-alternatives/check.py", "functions": [{"name": "problem", "numbers": [19, 20, 21, 22, 23, 24, 25, 26, 27, 28], "lines": [[["def", "k"], [" ", ""], ["problem", "d"], ["(info, licence, today):", ""]], [["    ", ""], ["if", "k"], [" ", ""], ["not", "k"], [" info:", ""]], [["        ", ""], ["return", "k"], [" ", ""], ["\"not found\"", "s"]], [["    ", ""], ["if", "k"], [" info[", ""], ["\"archived\"", "s"], ["]:", ""]], [["        ", ""], ["return", "k"], [" ", ""], ["\"archived\"", "s"]], [["    ", ""], ["if", "k"], [" licence ", ""], ["not", "k"], [" ", ""], ["in", "k"], [" OPEN:", ""]], [["        ", ""], ["return", "k"], [" ", ""], ["f\"licence is ", "s"], ["{licence}", ""], ["\"", "s"]], [["    ", ""], ["if", "k"], [" (today - datetime.date.fromisoformat(info[", ""], ["\"pushed_at\"", "s"], ["][:", ""], ["10", "n"], ["])).days > MAX_AGE:", ""]], [["        ", ""], ["return", "k"], [" ", ""], ["f\"no push since ", "s"], ["{info[", ""], ["'pushed_at'", "s"], ["][:", ""], ["10", "n"], ["]}", ""], ["\"", "s"]], [["    ", ""], ["return", "k"], [" ", ""], ["None", "k"]]], "questions": [{"q": "Which of these does problem() call?", "code": null, "options": ["set()", "kind()", "fromisoformat()", "blank_comments()"], "answer": 2, "why": "fromisoformat() is in there. The others never appear in it."}, {"q": "A bug ate a line of problem(). Which one goes back?", "code": "        return \"archived\"\n    ????????\n        return f\"licence is {licence}\"", "options": ["elif isinstance(node, ast.ClassDef):", "if licence not in OPEN:", "for m in UNPACKED.finditer(text):", "if not ours:"], "answer": 1, "why": "It's line 24 of free-ai-alternatives/check.py."}, {"q": "What can problem() return?", "code": null, "options": ["data.decode('utf-16', errors='replace')", "'archived'", "template(node.left) + template(node.right)", "node.func.id"], "answer": 1, "why": "return 'archived'"}]}]}, {"file": "pc-off-tasks/run.py", "functions": [{"name": "fetch", "numbers": [106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116], "lines": [[["def", "k"], [" ", ""], ["fetch", "d"], ["(url):", ""]], [["    ", ""], ["\"\"\"The readable text of a page, feed or JSON address.\"\"\"", "s"]], [["    req = urllib.request.Request(url, headers={", ""], ["\"User-Agent\"", "s"], [": ", ""], ["\"Mozilla/5.0 (pc-off-tasks)\"", "s"], ["})", ""]], [["    ", ""], ["with", "k"], [" urllib.request.urlopen(req, timeout=", ""], ["30", "n"], [") ", ""], ["as", "k"], [" r:", ""]], [["        kind = r.headers.get_content_type()", ""]], [["        text = r.read(", ""], ["5_000_000", "n"], [").decode(r.headers.get_content_charset() ", ""], ["or", "k"], [" ", ""], ["\"utf-8\"", "s"], [", ", ""], ["\"replace\"", "s"], [")", ""]], [["    ", ""], ["if", "k"], [" kind == ", ""], ["\"text/html\"", "s"], [":", ""]], [["        p = Text()", ""]], [["        p.feed(text)", ""]], [["        text = ", ""], ["\"\\n\"", "s"], [".join(p.out)", ""]], [["    ", ""], ["return", "k"], [" text[:PAGE_LIMIT] + (", ""], ["\"\\n[page cut here]\"", "s"], [" ", ""], ["if", "k"], [" len(text) > PAGE_LIMIT ", ""], ["else", "k"], [" ", ""], ["\"\"", "s"], [")", ""]]], "questions": [{"q": "A bug ate a line of fetch(). Which one goes back?", "code": "    req = urllib.request.Request(url, headers={\"User-Agent\": \"Mozilla/5.0 (pc-off-tasks)\"})\n    ????????\n        kind = r.headers.get_content_type()", "options": ["if info[\"archived\"]:", "for f in found:", "with urllib.request.urlopen(req, timeout=30) as r:", "for part in inside.split(\",\"):"], "answer": 2, "why": "It's line 109 of pc-off-tasks/run.py."}, {"q": "What does fetch() take in?", "code": null, "options": ["(url)", "(rng, right, wrong, text, why, code)", "(func, others, rng)", "(node)"], "answer": 0, "why": "fetch(url)"}, {"q": "Which function says this about itself?\n\u201cThe readable text of a page, feed or JSON address.\u201d", "code": null, "options": ["read_text()", "tracked_files()", "scan_file_records()", "fetch()"], "answer": 3, "why": "That's the docstring of fetch()."}]}]}, {"file": "repo-to-game/repo_to_game/questions.py", "functions": [{"name": "questions_for", "numbers": [78, 79, 80, 81, 82, 83], "lines": [[["def", "k"], [" ", ""], ["questions_for", "d"], ["(func, others, rng, count):", ""]], [["    ", ""], ["\"\"\"Up to `count` questions, each of a different kind.\"\"\"", "s"]], [["    kinds = KINDS[:]", ""]], [["    rng.shuffle(kinds)", ""]], [["    made = (kind(func, others, rng) ", ""], ["for", "k"], [" kind ", ""], ["in", "k"], [" kinds)", ""]], [["    ", ""], ["return", "k"], [" [q ", ""], ["for", "k"], [" q ", ""], ["in", "k"], [" made ", ""], ["if", "k"], [" q][:count]", ""]]], "questions": [{"q": "Which of these does questions_for() call?", "code": null, "options": ["kind()", "feed()", "isinstance()", "any()"], "answer": 0, "why": "kind() is in there. The others never appear in it."}]}, {"name": "ask_returns", "numbers": [58, 59, 60, 61, 62, 63, 64], "lines": [[["def", "k"], [" ", ""], ["ask_returns", "d"], ["(func, others, rng):", ""]], [["    ours = [r ", ""], ["for", "k"], [" r ", ""], ["in", "k"], [" func.returns ", ""], ["if", "k"], [" len(r) \u003c= ", ""], ["60", "n"], ["]", ""]], [["    ", ""], ["if", "k"], [" ", ""], ["not", "k"], [" ours:", ""]], [["        ", ""], ["return", "k"], [" ", ""], ["None", "k"]], [["    wrong = {r ", ""], ["for", "k"], [" o ", ""], ["in", "k"], [" others ", ""], ["for", "k"], [" r ", ""], ["in", "k"], [" o.returns ", ""], ["if", "k"], [" len(r) \u003c= ", ""], ["60", "n"], ["} - set(func.returns)", ""]], [["    right = rng.choice(ours)", ""]], [["    ", ""], ["return", "k"], [" pick(rng, right, wrong, ", ""], ["f\"What can ", "s"], ["{func.name}", ""], ["() return?\"", "s"], [", ", ""], ["f\"return ", "s"], ["{right}", ""], ["\"", "s"], [")", ""]]], "questions": [{"q": "Which of these does ask_returns() call?", "code": null, "options": ["template()", "index()", "extend()", "set()"], "answer": 3, "why": "set() is in there. The others never appear in it."}]}, {"name": "pick", "numbers": [5, 6, 7, 8, 9, 10, 11, 12], "lines": [[["def", "k"], [" ", ""], ["pick", "d"], ["(rng, right, wrong, text, why, code=", ""], ["None", "k"], ["):", ""]], [["    ", ""], ["\"\"\"Mix the right answer with up to three wrong ones. None if there aren't enough.\"\"\"", "s"]], [["    wrong = sorted({w ", ""], ["for", "k"], [" w ", ""], ["in", "k"], [" wrong ", ""], ["if", "k"], [" w != right})", ""]], [["    ", ""], ["if", "k"], [" len(wrong) \u003c ", ""], ["2", "n"], [":", ""]], [["        ", ""], ["return", "k"], [" ", ""], ["None", "k"]], [["    options = rng.sample(wrong, min(", ""], ["3", "n"], [", len(wrong))) + [right]", ""]], [["    rng.shuffle(options)", ""]], [["    ", ""], ["return", "k"], [" {", ""], ["\"q\"", "s"], [": text, ", ""], ["\"code\"", "s"], [": code, ", ""], ["\"options\"", "s"], [": options, ", ""], ["\"answer\"", "s"], [": options.index(right), ", ""], ["\"why\"", "s"], [": why}", ""]]], "questions": [{"q": "What can pick() return?", "code": null, "options": ["None", "data.decode('utf-8-sig', errors='replace')", "fill('%(\\\\(\\\\w+\\\\))?[sdr]', template(node.left), parts)", "f\"no push since {info['pushed_at'][:10]}\""], "answer": 0, "why": "return None"}, {"q": "What does pick() take in?", "code": null, "options": ["(argv)", "(n)", "(node)", "(rng, right, wrong, text, why, code)"], "answer": 3, "why": "pick(rng, right, wrong, text, why, code)"}, {"q": "Which function says this about itself?\n\u201cMix the right answer with up to three wrong ones. None if there aren't enough.\u201d", "code": null, "options": ["tracked_files()", "check_firebase()", "scan_file_records()", "pick()"], "answer": 3, "why": "That's the docstring of pick()."}]}]}, {"file": "secret-sweeper/secret_sweeper.py", "functions": [{"name": "tracked_files", "numbers": [44, 45, 46, 47, 48], "lines": [[["def", "k"], [" ", ""], ["tracked_files", "d"], ["(root):", ""]], [["    out = subprocess.run([", ""], ["\"git\"", "s"], [", ", ""], ["\"ls-files\"", "s"], [", ", ""], ["\"-z\"", "s"], ["], cwd=root, capture_output=", ""], ["True", "k"], [", text=", ""], ["True", "k"], [")", ""]], [["    ", ""], ["if", "k"], [" out.returncode == ", ""], ["0", "n"], [":", ""]], [["        ", ""], ["return", "k"], [" [root / p ", ""], ["for", "k"], [" p ", ""], ["in", "k"], [" out.stdout.split(", ""], ["\"\\0\"", "s"], [") ", ""], ["if", "k"], [" p]", ""]], [["    ", ""], ["return", "k"], [" [p ", ""], ["for", "k"], [" p ", ""], ["in", "k"], [" root.rglob(", ""], ["\"*\"", "s"], [") ", ""], ["if", "k"], [" p.is_file() ", ""], ["and", "k"], [" ", ""], ["\".git\"", "s"], [" ", ""], ["not", "k"], [" ", ""], ["in", "k"], [" p.parts]", ""]]], "questions": [{"q": "What does tracked_files() take in?", "code": null, "options": ["(node)", "(argv)", "(info, licence, today)", "(root)"], "answer": 3, "why": "tracked_files(root)"}]}, {"name": "scan_text", "numbers": [34, 35, 36, 37, 38, 39, 40, 41], "lines": [[["def", "k"], [" ", ""], ["scan_text", "d"], ["(text):", ""]], [["    ", ""], ["\"\"\"Yields (line number, rule name, masked value).\"\"\"", "s"]], [["    ", ""], ["for", "k"], [" n, line ", ""], ["in", "k"], [" enumerate(text.splitlines(), ", ""], ["1", "n"], ["):", ""]], [["        ", ""], ["if", "k"], [" IGNORE ", ""], ["in", "k"], [" line ", ""], ["or", "k"], [" ", ""], ["not", "k"], [" any(h ", ""], ["in", "k"], [" line ", ""], ["for", "k"], [" h ", ""], ["in", "k"], [" HINTS):", ""]], [["            ", ""], ["continue", "k"]], [["        ", ""], ["for", "k"], [" name, rx ", ""], ["in", "k"], [" RULES.items():", ""]], [["            ", ""], ["for", "k"], [" m ", ""], ["in", "k"], [" rx.finditer(line):", ""]], [["                ", ""], ["yield", "k"], [" n, name, mask(m[", ""], ["0", "n"], ["])", ""]]], "questions": [{"q": "What does scan_text() take in?", "code": null, "options": ["(args)", "(path)", "(text)", "(n)"], "answer": 2, "why": "scan_text(text)"}]}, {"name": "scan_file_records", "numbers": [51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61], "lines": [[["def", "k"], [" ", ""], ["scan_file_records", "d"], ["(root):", ""]], [["    found = []", ""]], [["    ", ""], ["for", "k"], [" path ", ""], ["in", "k"], [" tracked_files(root):", ""]], [["        ", ""], ["try", "k"], [":", ""]], [["            text = path.read_text(encoding=", ""], ["\"utf-8\"", "s"], [")", ""]], [["        ", ""], ["except", "k"], [" (UnicodeDecodeError, OSError):", ""]], [["            ", ""], ["continue", "k"]], [["        rel = path.relative_to(root).as_posix()", ""]], [["        ", ""], ["for", "k"], [" n, name, value ", ""], ["in", "k"], [" scan_text(text):", ""]], [["            found.append({", ""], ["\"file\"", "s"], [": rel, ", ""], ["\"line\"", "s"], [": n, ", ""], ["\"rule\"", "s"], [": name, ", ""], ["\"value\"", "s"], [": value})", ""]], [["    ", ""], ["return", "k"], [" found", ""]]], "questions": [{"q": "What can scan_file_records() return?", "code": null, "options": ["fill('%(\\\\(\\\\w+\\\\))?[sdr]', template(node.left), parts)", "HOLE", "data.decode('utf-16', errors='replace')", "found"], "answer": 3, "why": "return found"}, {"q": "What does scan_file_records() take in?", "code": null, "options": ["(info, licence, today)", "(root)", "(path)", "(func, others, rng)"], "answer": 1, "why": "scan_file_records(root)"}, {"q": "Which of these does scan_file_records() call?", "code": null, "options": ["replace()", "bool()", "relpath()", "relative_to()"], "answer": 3, "why": "relative_to() is in there. The others never appear in it."}]}]}, {"file": "env-check/env_check.py", "functions": [{"name": "read_text", "numbers": [24, 25, 26, 27, 28, 29], "lines": [[["def", "k"], [" ", ""], ["read_text", "d"], ["(path):", ""]], [["    ", ""], ["\"\"\"PowerShell 5 saves UTF-16 when you use >, so look at the first bytes.\"\"\"", "s"]], [["    data = path.read_bytes()", ""]], [["    ", ""], ["if", "k"], [" data[:", ""], ["2", "n"], ["] ", ""], ["in", "k"], [" (", ""], ["b\"\\xff\\xfe\"", "s"], [", ", ""], ["b\"\\xfe\\xff\"", "s"], ["):", ""]], [["        ", ""], ["return", "k"], [" data.decode(", ""], ["\"utf-16\"", "s"], [", errors=", ""], ["\"replace\"", "s"], [")", ""]], [["    ", ""], ["return", "k"], [" data.decode(", ""], ["\"utf-8-sig\"", "s"], [", errors=", ""], ["\"replace\"", "s"], [")", ""]]], "questions": [{"q": "Which function says this about itself?\n\u201cPowerShell 5 saves UTF-16 when you use >, so look at the first bytes.\u201d", "code": null, "options": ["ask_returns()", "functions_in()", "read_text()", "template()"], "answer": 2, "why": "That's the docstring of read_text()."}]}, {"name": "names_in", "numbers": [51, 52, 53, 54, 55, 56, 57, 58, 59], "lines": [[["def", "k"], [" ", ""], ["names_in", "d"], ["(text):", ""]], [["    ", ""], ["for", "k"], [" m ", ""], ["in", "k"], [" USED.finditer(text):", ""]], [["        ", ""], ["yield", "k"], [" next(g ", ""], ["for", "k"], [" g ", ""], ["in", "k"], [" m.groups() ", ""], ["if", "k"], [" g)", ""]], [["    ", ""], ["for", "k"], [" m ", ""], ["in", "k"], [" UNPACKED.finditer(text):", ""]], [["        inside = re.sub(", ""], ["r\"\"\"//.*|\"[^\"\\n]*\"|'[^'\\n]*'\"\"\"", "s"], [", ", ""], ["\"\"", "s"], [", m[", ""], ["1", "n"], ["])", ""]], [["        ", ""], ["for", "k"], [" part ", ""], ["in", "k"], [" inside.split(", ""], ["\",\"", "s"], ["):", ""]], [["            name = re.match(", ""], ["r\"\\s*([A-Za-z_]\\w*)\\s*(?=[:=]|$)\"", "s"], [", part)", ""]], [["            ", ""], ["if", "k"], [" name:", ""]], [["                ", ""], ["yield", "k"], [" name[", ""], ["1", "n"], ["]", ""]]], "questions": [{"q": "Which of these does names_in() call?", "code": null, "options": ["run()", "sub()", "error()", "index()"], "answer": 1, "why": "sub() is in there. The others never appear in it."}]}, {"name": "main", "numbers": [93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103], "lines": [[["def", "k"], [" ", ""], ["main", "d"], ["(argv=", ""], ["None", "k"], ["):", ""]], [["    p = argparse.ArgumentParser(prog=", ""], ["\"env-check\"", "s"], [", description=__doc__)", ""]], [["    p.add_argument(", ""], ["\"root\"", "s"], [", nargs=", ""], ["\"?\"", "s"], [", default=", ""], ["\".\"", "s"], [", help=", ""], ["\"project folder (default: here)\"", "s"], [")", ""]], [["    p.add_argument(", ""], ["\"--env\"", "s"], [", default=", ""], ["\".env\"", "s"], [")", ""]], [["    p.add_argument(", ""], ["\"--example\"", "s"], [", default=", ""], ["\".env.example\"", "s"], [")", ""]], [["    a = p.parse_args(argv)", ""]], [["    ", ""], ["if", "k"], [" ", ""], ["not", "k"], [" Path(a.root).is_dir():", ""]], [["        p.error(", ""], ["f\"", "s"], ["{a.root}", ""], [" is not a folder\"", "s"], [")", ""]], [["    problems = check(a.root, a.env, a.example)", ""]], [["    print(", ""], ["\"\\n\"", "s"], [".join(problems) ", ""], ["or", "k"], [" ", ""], ["\"ok: no .env problems found\"", "s"], [")", ""]], [["    ", ""], ["return", "k"], [" bool(problems)", ""]]], "questions": [{"q": "What does main() take in?", "code": null, "options": ["(root)", "(func, others, rng, count)", "(rng, right, wrong, text, why, code)", "(argv)"], "answer": 3, "why": "main(argv)"}, {"q": "What can main() return?", "code": null, "options": ["HOLE", "'0'", "'archived'", "bool(problems)"], "answer": 3, "why": "return bool(problems)"}, {"q": "A bug ate a line of main(). Which one goes back?", "code": "    if not Path(a.root).is_dir():\n        ????????\n    problems = check(a.root, a.env, a.example)", "options": ["yield from functions_in(node, owner)", "p.error(f\"{a.root} is not a folder\")", "yield name[1]", "p.feed(text)"], "answer": 1, "why": "It's line 100 of env-check/env_check.py."}]}]}, {"file": "repo-to-game/repo_to_game/reader.py", "functions": [{"name": "param_names", "numbers": [79, 80, 81, 82, 83, 84, 85, 86], "lines": [[["def", "k"], [" ", ""], ["param_names", "d"], ["(args):", ""]], [["    names = [a.arg ", ""], ["for", "k"], [" a ", ""], ["in", "k"], [" args.posonlyargs + args.args]", ""]], [["    ", ""], ["if", "k"], [" args.vararg:", ""]], [["        names.append(", ""], ["\"*\"", "s"], [" + args.vararg.arg)", ""]], [["    names += [a.arg ", ""], ["for", "k"], [" a ", ""], ["in", "k"], [" args.kwonlyargs]", ""]], [["    ", ""], ["if", "k"], [" args.kwarg:", ""]], [["        names.append(", ""], ["\"**\"", "s"], [" + args.kwarg.arg)", ""]], [["    ", ""], ["return", "k"], [" tuple(n ", ""], ["for", "k"], [" n ", ""], ["in", "k"], [" names ", ""], ["if", "k"], [" n ", ""], ["not", "k"], [" ", ""], ["in", "k"], [" (", ""], ["\"self\"", "s"], [", ", ""], ["\"cls\"", "s"], ["))", ""]]], "questions": [{"q": "What does param_names() take in?", "code": null, "options": ["(argv)", "(text)", "(args)", "(func, others, rng, count)"], "answer": 2, "why": "param_names(args)"}]}, {"name": "own_nodes", "numbers": [37, 38, 39, 40, 41, 42, 43, 44], "lines": [[["def", "k"], [" ", ""], ["own_nodes", "d"], ["(func):", ""]], [["    ", ""], ["\"\"\"Everything inside a function, but not inside the functions or classes nested in it.\"\"\"", "s"]], [["    stack = list(ast.iter_child_nodes(func))", ""]], [["    ", ""], ["while", "k"], [" stack:", ""]], [["        node = stack.pop()", ""]], [["        ", ""], ["yield", "k"], [" node", ""]], [["        ", ""], ["if", "k"], [" ", ""], ["not", "k"], [" isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef, ast.Lambda)):", ""]], [["            stack.extend(ast.iter_child_nodes(node))", ""]]], "questions": [{"q": "Which of these does own_nodes() call?", "code": null, "options": ["iter_child_nodes()", "is_file()", "items()", "Text()"], "answer": 0, "why": "iter_child_nodes() is in there. The others never appear in it."}]}, {"name": "functions_in", "numbers": [47, 48, 49, 50, 51, 52, 53, 54, 55, 56], "lines": [[["def", "k"], [" ", ""], ["functions_in", "d"], ["(tree, owner=", ""], ["\"\"", "s"], ["):", ""]], [["    ", ""], ["\"\"\"(name, node) for every function. Methods are named Class.method.\"\"\"", "s"]], [["    ", ""], ["for", "k"], [" node ", ""], ["in", "k"], [" ast.iter_child_nodes(tree):", ""]], [["        ", ""], ["if", "k"], [" isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):", ""]], [["            ", ""], ["yield", "k"], [" owner + node.name, node", ""]], [["            ", ""], ["yield", "k"], [" ", ""], ["from", "k"], [" functions_in(node)", ""]], [["        ", ""], ["elif", "k"], [" isinstance(node, ast.ClassDef):", ""]], [["            ", ""], ["yield", "k"], [" ", ""], ["from", "k"], [" functions_in(node, node.name + ", ""], ["\".\"", "s"], [")", ""]], [["        ", ""], ["else", "k"], [":", ""]], [["            ", ""], ["yield", "k"], [" ", ""], ["from", "k"], [" functions_in(node, owner)", ""]]], "questions": [{"q": "Which function says this about itself?\n\u201c(name, node) for every function. Methods are named Class.method.\u201d", "code": null, "options": ["functions_in()", "scan_file_records()", "call_name()", "fetch()"], "answer": 0, "why": "That's the docstring of functions_in()."}, {"q": "Which of these does functions_in() call?", "code": null, "options": ["append()", "iter_child_nodes()", "shuffle()", "replace()"], "answer": 1, "why": "iter_child_nodes() is in there. The others never appear in it."}, {"q": "What does functions_in() take in?", "code": null, "options": ["(args)", "(tree, owner)", "(path)", "(url)"], "answer": 1, "why": "functions_in(tree, owner)"}]}]}, {"file": "vibe-check/vibe_check.py", "functions": [{"name": "grouped", "numbers": [412, 413, 414, 415, 416], "lines": [[["def", "k"], [" ", ""], ["grouped", "d"], ["(found):", ""]], [["    groups = {}", ""]], [["    ", ""], ["for", "k"], [" f ", ""], ["in", "k"], [" found:", ""]], [["        groups.setdefault(f[", ""], ["\"rule\"", "s"], ["], []).append(f)", ""]], [["    ", ""], ["return", "k"], [" groups", ""]]], "questions": [{"q": "A bug ate a line of grouped(). Which one goes back?", "code": "    groups = {}\n    ????????\n        groups.setdefault(f[\"rule\"], []).append(f)", "options": ["for m in USED.finditer(text):", "for f in found:", "if not ours:", "if SAFE_CALL.search(name):"], "answer": 1, "why": "It's line 414 of vibe-check/vibe_check.py."}]}, {"name": "check_firebase", "numbers": [116, 117, 118, 119, 120], "lines": [[["def", "k"], [" ", ""], ["check_firebase", "d"], ["(text):", ""]], [["    text = blank_comments(text)", ""]], [["    ", ""], ["for", "k"], [" line, m ", ""], ["in", "k"], [" each(", ""], ["r\"\\ballow\\s+([a-z,\\s]+?)\\s*(?::\\s*if\\s+true\\s*)?;\"", "s"], [", text):", ""]], [["        writes = re.search(", ""], ["r\"write|create|update|delete\"", "s"], [", m[", ""], ["1", "n"], ["])", ""]], [["        ", ""], ["yield", "k"], [" line, ", ""], ["\"open-firebase\"", "s"], [" ", ""], ["if", "k"], [" writes ", ""], ["else", "k"], [" ", ""], ["\"public-firebase\"", "s"]]], "questions": [{"q": "Which of these does check_firebase() call?", "code": null, "options": ["read_bytes()", "tracked_files()", "match()", "search()"], "answer": 3, "why": "search() is in there. The others never appear in it."}]}, {"name": "template", "numbers": [253, 254, 255, 256, 257, 258, 259, 260, 261, 262, 263, 264, 265, 266, 267, 268, 269, 270, 271, 272, 273, 274], "lines": [[["def", "k"], [" ", ""], ["template", "d"], ["(node):", ""]], [["    ", ""], ["\"\"\"The text an expression builds, with a HOLE for every part that isn't fixed.\"\"\"", "s"]], [["    ", ""], ["if", "k"], [" isinstance(node, ast.Constant):", ""]], [["        ", ""], ["return", "k"], [" str(node.value)", ""]], [["    ", ""], ["if", "k"], [" isinstance(node, ast.Name) ", ""], ["and", "k"], [" (node.id.isupper() ", ""], ["or", "k"], [" ", ""], ["\"placeholder\"", "s"], [" ", ""], ["in", "k"], [" node.id):", ""]], [["        ", ""], ["return", "k"], [" node.id", ""]], [["    ", ""], ["if", "k"], [" isinstance(node, ast.JoinedStr):", ""]], [["        ", ""], ["return", "k"], [" ", ""], ["\"\"", "s"], [".join(template(v) ", ""], ["for", "k"], [" v ", ""], ["in", "k"], [" node.values)", ""]], [["    ", ""], ["if", "k"], [" isinstance(node, ast.FormattedValue):", ""]], [["        ", ""], ["return", "k"], [" template(node.value)", ""]], [["    ", ""], ["if", "k"], [" isinstance(node, ast.BinOp) ", ""], ["and", "k"], [" isinstance(node.op, ast.Add):", ""]], [["        ", ""], ["return", "k"], [" template(node.left) + template(node.right)", ""]], [["    ", ""], ["if", "k"], [" isinstance(node, ast.BinOp) ", ""], ["and", "k"], [" isinstance(node.op, ast.Mod):", ""]], [["        parts = node.right.elts ", ""], ["if", "k"], [" isinstance(node.right, ast.Tuple) ", ""], ["else", "k"], [" [node.right]", ""]], [["        ", ""], ["return", "k"], [" fill(", ""], ["r\"%(\\(\\w+\\))?[sdr]\"", "s"], [", template(node.left), parts)", ""]], [["    ", ""], ["if", "k"], [" isinstance(node, ast.Call):", ""]], [["        name = getattr(node.func, ", ""], ["\"attr\"", "s"], [", getattr(node.func, ", ""], ["\"id\"", "s"], [", ", ""], ["\"\"", "s"], ["))", ""]], [["        ", ""], ["if", "k"], [" name == ", ""], ["\"format\"", "s"], [" ", ""], ["and", "k"], [" isinstance(node.func, ast.Attribute):", ""]], [["            ", ""], ["return", "k"], [" fill(", ""], ["r\"\\{[^{}]*\\}\"", "s"], [", template(node.func.value), node.args)", ""]], [["        ", ""], ["if", "k"], [" SAFE_CALL.search(name):", ""]], [["            ", ""], ["return", "k"], [" ", ""], ["\"0\"", "s"]], [["    ", ""], ["return", "k"], [" HOLE", ""]]], "questions": [{"q": "What can template() return?", "code": null, "options": ["[root / p for p in out.stdout.split('\\x00') if p]", "'archived'", "'0'", "node.func.id"], "answer": 2, "why": "return '0'"}, {"q": "Which function says this about itself?\n\u201cThe text an expression builds, with a HOLE for every part that isn't fixed.\u201d", "code": null, "options": ["own_nodes()", "template()", "fetch()", "short()"], "answer": 1, "why": "That's the docstring of template()."}, {"q": "Which of these does template() call?", "code": null, "options": ["relative_to()", "index()", "isupper()", "get_content_charset()"], "answer": 2, "why": "isupper() is in there. The others never appear in it."}]}]}]}</script>
+<script>
+'use strict';
+const DATA = JSON.parse(document.getElementById('data').textContent);
+const $ = (id) => document.getElementById(id);
+const canvas = $('c'), ctx = canvas.getContext('2d');
+
+// ---- sizes and physics (pixels, seconds) ----
+const FONT = 22, ROW = 58, PAD = 3;                    // PAD: empty characters left and right of the code
+const HERO = { w: 22, h: 30 }, SPEED = 300, GRAVITY = 1900, JUMP = 640, STEP = 1 / 120;
+const FALL = 6.5 * ROW;                                // a longer fall costs a heart
+const COLOURS = { '': '#d5dbe8', k: '#ff8b7e', s: '#9ddb7c', c: '#7d89a1', n: '#7cc7ff', d: '#ffcf4a' };
+const FACE = 'ui-monospace, "Cascadia Code", Consolas, Menlo, monospace';
+ctx.font = `${FONT}px ${FACE}`;
+const CH = ctx.measureText('M').width;
+
+let G = null;                 // the level being played
+let paused = true;
+const keys = { left: false, right: false, jump: false, down: false };
+let jumpWanted = 0, dropWanted = 0;
+let fails = 0, failedLevel = -1;  // lost runs in a row on the same level
+
+// ---- small helpers ----
+function el(tag, text, props = {}) { const e = Object.assign(document.createElement(tag), props); if (text != null) e.textContent = text; return e; }
+function show(...nodes) { $('card').replaceChildren(...nodes); $('screen').hidden = false; $('screen').scrollTop = 0; paused = true; releaseKeys(); }
+function hide() { $('screen').hidden = true; paused = false; canvas.focus?.(); }
+function releaseKeys() { keys.left = keys.right = keys.jump = keys.down = false; jumpWanted = dropWanted = 0; }
+const store = {
+  key: 'repo-to-game:' + DATA.title,
+  read() { try { return JSON.parse(localStorage.getItem(this.key)) || {}; } catch { return {}; } },
+  save(file, rank) { try { const all = this.read(); if (!all[file] || rank < all[file]) { all[file] = rank; localStorage.setItem(this.key, JSON.stringify(all)); } } catch { /* private mode */ } },
+};
+let audio = null, muted = false;
+function beep(from, to = from, time = 0.09, type = 'square') {
+  if (muted) return;
+  try {
+    audio ??= new AudioContext();
+    const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime;
+    o.type = type; o.frequency.setValueAtTime(from, t); o.frequency.exponentialRampToValueAtTime(to, t + time);
+    g.gain.setValueAtTime(0.04, t); g.gain.exponentialRampToValueAtTime(0.0001, t + time);
+    o.connect(g).connect(audio.destination); o.start(t); o.stop(t + time);
+  } catch { /* no sound here */ }
+}
+// Same level, same bugs and stars every time.
+function dice(seed) { return () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; }; }
+
+// ---- building a level: every line of code is a platform ----
+function start(index) {
+  const level = DATA.levels[index], roll = dice(index + 7);
+  const longest = Math.max(30, ...level.functions.flatMap((f) => f.lines.map((l) => l.reduce((n, s) => n + s[0].length, 0))));
+  const width = (longest + PAD * 2) * CH;
+  const rows = [], bugs = [], stars = [];
+  let y = 200;
+  for (const f of level.functions) {
+    let blank = false;
+    f.lines.forEach((spans, i) => {
+      const text = spans.map((s) => s[0]).join(''), wasBlank = blank;
+      blank = !text.trim();
+      if (!(blank && wasBlank)) y += ROW;                 // ten blank lines are one gap
+      if (blank) return;
+      const indent = text.length - text.trimStart().length;
+      // The first line is a floor from wall to wall, so nobody falls past a function.
+      const row = { y, x: i ? (PAD + indent) * CH : 0, end: i ? (PAD + text.length) * CH : width, spans, number: f.numbers[i], func: f };
+      rows.push(row);
+      const wide = row.end - row.x > 9 * CH;
+      if (i > 1 && wide && (/\b(TODO|FIXME|XXX|HACK)\b/.test(text) || roll() < 0.2)) {
+        bugs.push({ x: (row.x + row.end) / 2, y, row, dir: roll() < 0.5 ? -1 : 1, speed: 45 + roll() * 45, dead: 0 });
+      } else if (i > 0 && roll() < 0.6) {
+        stars.push({ x: row.end - CH * (0.5 + Math.floor(roll() * Math.min(5, text.trim().length))), y: y - 16, got: false });
+      }
+    });
+    y += ROW * 1.6;
+    rows.push({ y, x: 0, end: width, gate: f, open: false, asked: 0, func: f, boss: f === level.functions.at(-1) });
+    y += ROW * 0.6;
+  }
+  G = { index, level, width, height: y + 300, rows, bugs, stars, hearts: 3, got: 0, squashed: 0, mistakes: 0, time: 0, safe: 0, shake: 0, sparks: [],
+        hero: { x: (PAD + 7) * CH, y: 200 + ROW - HERO.h, vx: 0, vy: 0, ground: rows[0], face: 1, coyote: 0, top: 0 }, cam: { x: 0, y: 0 } };
+  camera(1);
+  $('hud').hidden = $('pad').hidden = false;
+  hud(); hide();
+}
+
+function hud() {
+  $('hearts').textContent = '\u2665'.repeat(G.hearts) + '\u2661'.repeat(3 - G.hearts);
+  $('stars').textContent = `\u2605 ${G.got}/${G.stars.length}`;
+}
+
+// ---- one small step of time ----
+function step(dt) {
+  const h = G.hero;
+  G.time += dt; G.safe = Math.max(0, G.safe - dt); G.shake = Math.max(0, G.shake - dt);
+  const want = (keys.right - keys.left) * SPEED;
+  h.vx += (want - h.vx) * Math.min(1, dt * (h.ground ? 16 : 9));
+  if (keys.right !== keys.left) h.face = keys.right ? 1 : -1;
+  h.x = Math.max(0, Math.min(G.width - HERO.w, h.x + h.vx * dt));
+
+  h.coyote = h.ground ? 0.09 : Math.max(0, h.coyote - dt);
+  jumpWanted = Math.max(0, jumpWanted - dt);
+  if (jumpWanted && h.coyote) { h.vy = -JUMP; h.ground = null; h.coyote = jumpWanted = 0; beep(260, 520); }
+  dropWanted = Math.max(0, dropWanted - dt);
+  if (dropWanted && h.ground) { h.top = h.y; h.y += 2; h.ground = null; h.coyote = dropWanted = 0; beep(300, 200, 0.05); }
+  if (!keys.jump && h.vy < -260) h.vy = -260;            // let go early, jump lower
+  h.vy = Math.min(900, h.vy + GRAVITY * dt);
+
+  const before = h.y + HERO.h, after = before + h.vy * dt;
+  h.y += h.vy * dt;
+  h.top = h.ground ? h.y : Math.min(h.top, h.y);          // the highest point of this fall
+  h.ground = null;
+  if (h.vy >= 0) {
+    for (const r of G.rows) {                             // platforms only stop you from above
+      if (r.open || before > r.y + 0.01 || after < r.y || h.x + HERO.w <= r.x || h.x >= r.end) continue;
+      h.y = r.y - HERO.h; h.vy = 0; h.ground = r;
+      if (h.y - h.top > FALL) { h.top = h.y; hurt(0, 'That fall was too long.'); if (!G.hearts) return; h.ground = r; h.vy = 0; h.y = r.y - HERO.h; }
+      h.top = h.y;
+      if (r.gate) { ask(r); return; }
+      break;
+    }
+  }
+
+  for (const s of G.stars) {
+    if (!s.got && Math.abs(s.x - h.x - HERO.w / 2) < 24 && Math.abs(s.y - h.y - HERO.h / 2) < 30) { s.got = true; G.got++; sparks(s.x, s.y, '#ffcf4a'); beep(880, 1320, 0.07, 'sine'); hud(); }
+  }
+  for (const b of G.bugs) {
+    if (b.dead) { b.dead += dt; continue; }
+    b.x += b.dir * b.speed * dt;
+    if (b.x < b.row.x + 14) b.dir = 1; else if (b.x > b.row.end - 14) b.dir = -1;
+    if (Math.abs(b.x - h.x - HERO.w / 2) > 24 || h.y + HERO.h < b.y - 18 || h.y > b.y) continue;
+    if (h.vy > 60 && h.y + HERO.h < b.y - 2) { b.dead = dt; h.vy = -430; G.squashed++; sparks(b.x, b.y - 8, '#ff6470'); beep(190, 90, 0.12); }
+    else hurt(h.x + HERO.w / 2 < b.x ? -1 : 1);
+  }
+  for (const p of G.sparks) { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 700 * dt; p.life -= dt; }
+  G.sparks = G.sparks.filter((p) => p.life > 0);
+  const near = G.rows.find((r) => r.y >= h.y + HERO.h - 1);
+  if (near) { const t = near.gate ? `${G.level.file}  ${near.func.name}()` : `${G.level.file}:${near.number}  ${near.func.name}()`; if ($('where').textContent !== t) $('where').textContent = t; }
+}
+
+function sparks(x, y, colour) { for (let i = 0; i < 12; i++) G.sparks.push({ x, y, colour, vx: Math.cos(i) * 170, vy: -130 + Math.sin(i * 2) * 130, life: 0.5 }); }
+
+function hurt(push, why = 'A bug got you.') {
+  if (G.safe) return;
+  G.hearts--; G.safe = 1.4; G.shake = 0.25; beep(170, 70, 0.22, 'sawtooth'); hud();
+  G.hero.vx = push * 420; G.hero.vy = -330;
+  if (!G.hearts) lost(why);
+}
+
+// ---- doors ----
+function ask(row) {
+  const { questions } = row.gate, item = questions[row.asked];
+  const title = row.boss ? `BOSS  ${'\u25a0'.repeat(questions.length - row.asked)}${'\u25a1'.repeat(row.asked)}` : 'LOCKED DOOR';
+  const note = el('div', 'Press the number, or click.', { className: 'note' });
+  const list = el('div', null, { className: 'list' });
+  const nodes = [el('p', title), el('h2', item.q)];
+  if (item.code) nodes.push(el('pre', item.code));
+  item.options.forEach((option, i) => {
+    const b = el('button', `${i + 1}  ${option}`);
+    b.onclick = () => {
+      if (list.dataset.done) return;
+      if (i !== item.answer) {
+        b.disabled = true; b.classList.add('wrong'); G.hearts--; G.mistakes++; hud(); beep(170, 70, 0.22, 'sawtooth');
+        note.textContent = 'Not that one. Look at the code again or try another.';
+        if (!G.hearts) lost(`It was: ${item.options[item.answer]}`);
+        return;
+      }
+      list.dataset.done = '1'; b.classList.add('right'); beep(520, 1040, 0.16, 'sine');
+      for (const other of list.children) if (other !== b) other.disabled = true;
+      note.textContent = item.why;
+      const next = el('button', 'Go on  \u21b5'); next.dataset.go = '1'; next.style.marginTop = '14px';
+      next.onclick = () => {
+        row.asked++;
+        if (row.asked < questions.length) return ask(row);
+        row.open = true; hide(); G.shake = 0.15; sparks(G.hero.x, G.hero.y + HERO.h, '#58d68d');
+        if (row.boss) won();
+      };
+      $('card').append(next); next.focus();
+    };
+    list.append(b);
+  });
+  const look = el('button', 'Look at the code (costs 1 star)');
+  look.disabled = !G.got; look.style.marginTop = '14px';
+  look.onclick = () => {
+    G.got--; hud(); look.remove();
+    // The missing line stays hidden, or the answer would be on screen.
+    const hidden = item.code ? item.options[item.answer] : null;
+    const text = row.func.lines.map((l) => l.map((s) => s[0]).join('')).map((l) => (l.trim() === hidden ? l.replace(hidden, '????????') : l)).join('\n');
+    note.before(el('pre', text));
+  };
+  show(...nodes, list, look, note);
+}
+
+// ---- screens ----
+function starLink() { return el('a', '\u2605 Like it? Star it on GitHub', { className: 'button', href: 'https://github.com/nabilaraf41/repo-to-game', target: '_blank', rel: 'noopener' }); }
+
+function rank() { const missed = 3 - G.hearts; return G.helped ? 'C' : missed === 0 && G.got >= G.stars.length * 0.6 ? 'A' : missed <= 1 ? 'B' : 'C'; }
+
+function won() {
+  fails = 0;
+  const r = rank(); store.save(G.level.file, r); beep(660, 1320, 0.35, 'sine');
+  const last = G.index === DATA.levels.length - 1;
+  const list = el('div', null, { className: 'list' });
+  list.append(el('button', last ? 'Back to the menu' : 'Next level  \u21b5', { onclick: () => (last ? menu() : start(G.index + 1)) }));
+  list.append(el('button', 'Play it again', { onclick: () => start(G.index) }));
+  list.firstChild.dataset.go = '1';
+  show(el('h1', `${G.level.file} cleared`), el('p', `Rank ${r}. ${G.got} of ${G.stars.length} stars, ${G.squashed} bugs squashed, ${G.mistakes} wrong answers, ${Math.round(G.time)} seconds.`),
+    el('p', r === 'A' ? 'You know this file now.' : 'For rank A: lose no hearts and keep 6 of every 10 stars.'), list, ...(last ? [starLink()] : []));
+}
+
+function lost(why) {
+  fails = failedLevel === G.index ? fails + 1 : 1; failedLevel = G.index;
+  const stuck = fails >= 5, list = el('div', null, { className: 'list' });
+  if (stuck) list.append(el('button', 'Continue from here with full hearts', { onclick: () => { G.hearts = 3; G.safe = 2; G.helped = true; hud(); hide(); } }));
+  list.append(el('button', 'Try again  \u21b5', { onclick: () => start(G.index) }), el('button', 'Menu', { onclick: menu }));
+  list.children[stuck ? 1 : 0].dataset.go = '1';
+  show(el('h1', stuck ? `${fails} tries. This one is hard!` : 'Out of hearts'), el('p', why), list, ...(stuck ? [starLink()] : []));
+}
+
+function menu() {
+  G = null; $('hud').hidden = $('pad').hidden = true;
+  const best = store.read(), list = el('div', null, { className: 'list' });
+  DATA.levels.forEach((level, i) => {
+    const b = el('button', null, { className: 'level', onclick: () => start(i) });
+    b.append(el('span', `${i + 1}  ${level.file}`), el('span', best[level.file] ? `rank ${best[level.file]}` : `${level.functions.length} door${level.functions.length > 1 ? 's' : ''}`));
+    list.append(b);
+  });
+  const how = el('p', null, { className: 'keys' });
+  how.append(el('kbd', '\u2190 \u2192'), ' run  ', el('kbd', 'space'), ' jump  ', el('kbd', '\u2193'), ' drop through a line. Land on bugs to squash them. A fall of more than 6 lines hurts. Read as you go: every door asks about the function above it.');
+  show(el('h1', DATA.title), how, list);
+}
+
+// ---- drawing ----
+function camera(ease) {
+  const vw = innerWidth, vh = innerHeight, h = G.hero;
+  const x = G.width < vw ? (G.width - vw) / 2 : Math.max(0, Math.min(G.width - vw, h.x - vw / 2));
+  G.cam.x += (x - G.cam.x) * ease; G.cam.y += (h.y - vh * 0.42 - G.cam.y) * ease;
+}
+
+function draw() {
+  const ratio = devicePixelRatio || 1, vw = innerWidth, vh = innerHeight;
+  if (canvas.width !== Math.round(vw * ratio) || canvas.height !== Math.round(vh * ratio)) { canvas.width = Math.round(vw * ratio); canvas.height = Math.round(vh * ratio); canvas.style.width = vw + 'px'; canvas.style.height = vh + 'px'; }
+  ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+  ctx.fillStyle = '#10131c'; ctx.fillRect(0, 0, vw, vh);
+  if (!G) return;
+  const shake = G.shake ? Math.sin(G.time * 90) * 5 : 0;
+  ctx.translate(-G.cam.x + shake, -G.cam.y);
+  ctx.fillStyle = '#0b0d14'; ctx.fillRect(-4000, G.cam.y, 4000, vh); ctx.fillRect(G.width, G.cam.y, 4000, vh);
+  ctx.textBaseline = 'top';
+  for (const r of G.rows) {
+    if (r.y < G.cam.y - ROW || r.y > G.cam.y + vh + ROW) continue;
+    if (r.gate) { gate(r); continue; }
+    ctx.fillStyle = '#1a2030'; ctx.fillRect(r.x, r.y, r.end - r.x, FONT + 9);
+    ctx.fillStyle = '#39445c'; ctx.fillRect(r.x, r.y, r.end - r.x, 2);
+    ctx.font = `${FONT}px ${FACE}`;
+    let x = PAD * CH;
+    for (const [text, kind] of r.spans) { ctx.fillStyle = COLOURS[kind]; ctx.fillText(text, x, r.y + 6); x += text.length * CH; }
+    ctx.font = `13px ${FACE}`; ctx.fillStyle = '#4d5870'; ctx.textAlign = 'right'; ctx.fillText(r.number, -10, r.y + 9); ctx.textAlign = 'left';
+  }
+  for (const s of G.stars) if (!s.got) star(s.x, s.y + Math.sin(G.time * 3 + s.x) * 3);
+  for (const b of G.bugs) if (!b.dead || b.dead < 0.3) bug(b);
+  if (!G.safe || Math.floor(G.time * 14) % 2) hero();
+  for (const p of G.sparks) { ctx.globalAlpha = Math.max(0, p.life * 2); ctx.fillStyle = p.colour; ctx.fillRect(p.x - 3, p.y - 3, 6, 6); }
+  ctx.globalAlpha = 1;
+}
+
+function gate(r) {
+  const colour = r.open ? '#2f5d45' : r.boss ? '#ff6470' : '#ffcf4a';
+  ctx.fillStyle = colour;
+  if (r.open) { ctx.fillRect(0, r.y, 40, 10); ctx.fillRect(G.width - 40, r.y, 40, 10); return; }
+  for (let x = 0; x < G.width; x += 28) ctx.fillRect(x, r.y, 18, 10);
+  ctx.font = `15px ${FACE}`; ctx.textAlign = 'center';
+  ctx.fillText(r.boss ? `BOSS: ${r.func.name}()` : `door: ${r.func.name}()`, Math.min(G.width / 2, G.cam.x + innerWidth / 2), r.y + 18);
+  ctx.textAlign = 'left';
+}
+
+function star(x, y) {
+  ctx.fillStyle = '#ffcf4a'; ctx.beginPath();
+  for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, d = i % 2 ? 4.5 : 10; ctx.lineTo(x + Math.cos(a) * d, y + Math.sin(a) * d); }
+  ctx.fill();
+}
+
+function bug(b) {
+  const flat = b.dead ? 0.25 : 1;
+  ctx.save(); ctx.translate(b.x, b.y); ctx.scale(b.dir, flat);
+  ctx.strokeStyle = '#ff6470'; ctx.lineWidth = 2; const leg = Math.sin(G.time * 18) * 2;
+  for (const x of [-7, 0, 7]) { ctx.beginPath(); ctx.moveTo(x, -6); ctx.lineTo(x + leg, 0); ctx.stroke(); }
+  ctx.fillStyle = '#ff6470'; ctx.beginPath(); ctx.ellipse(0, -10, 14, 9, 0, 0, 7); ctx.fill();
+  ctx.fillStyle = '#7a1f2b'; ctx.fillRect(-1, -19, 2, 17);
+  ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(9, -12, 3.5, 0, 7); ctx.fill(); ctx.fillStyle = '#10131c'; ctx.beginPath(); ctx.arc(10, -12, 1.6, 0, 7); ctx.fill();
+  ctx.restore();
+}
+
+function hero() {                                         // a little terminal window with legs
+  const h = G.hero, run = h.ground && Math.abs(h.vx) > 30 ? Math.sin(G.time * 22) * 5 : 0;
+  ctx.fillStyle = !h.ground && h.y - h.top > FALL ? '#ff6470' : '#6cb6ff';   // red: this landing will hurt
+  ctx.fillRect(h.x + 4 + run * 0.6, h.y + 23, 5, 7); ctx.fillRect(h.x + 13 - run * 0.6, h.y + 23, 5, 7);
+  ctx.beginPath(); ctx.roundRect(h.x - 2, h.y, 26, 24, 6); ctx.fill();
+  ctx.fillStyle = '#10131c'; ctx.beginPath(); ctx.roundRect(h.x + 1, h.y + 4, 20, 15, 3); ctx.fill();
+  ctx.fillStyle = '#58d68d'; const eye = h.x + 6 + h.face * 2; ctx.fillRect(eye, h.y + 8, 3, 7); ctx.fillRect(eye + 7, h.y + 8, 3, 7);
+}
+
+// ---- loop ----
+let last = 0, left = 0;
+function frame(now) {
+  left += Math.min(0.1, (now - last) / 1000 || 0); last = now;
+  while (left >= STEP) { if (!paused && G) step(STEP); left -= STEP; }
+  if (G && !paused) camera(0.12);
+  draw(); requestAnimationFrame(frame);
+}
+
+// ---- input ----
+const MAP = { ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right', Space: 'jump', ArrowUp: 'jump', KeyW: 'jump', ArrowDown: 'down', KeyS: 'down' };
+function press(key) { if (key === 'jump' && !keys.jump) jumpWanted = 0.12; if (key === 'down' && !keys.down) dropWanted = 0.12; keys[key] = true; }
+addEventListener('keydown', (e) => {
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if (paused) {
+    const go = document.querySelector('#card [data-go]');
+    if (/^[1-9]$/.test(e.key)) document.querySelectorAll('#card .list button')[e.key - 1]?.click();
+    else if (e.key === 'Enter' && go && document.activeElement !== go && !e.repeat) go.click();
+    return;
+  }
+  if (e.code === 'Escape') return menu();
+  if (MAP[e.code]) { e.preventDefault(); if (!e.repeat) press(MAP[e.code]); }
+});
+addEventListener('keyup', (e) => { if (MAP[e.code]) keys[MAP[e.code]] = false; });
+addEventListener('blur', releaseKeys);
+for (const b of document.querySelectorAll('#pad button')) {
+  b.onpointerdown = (e) => { e.preventDefault(); if (!paused) press(b.dataset.key); };
+  b.onpointerup = b.onpointercancel = b.onpointerleave = () => { keys[b.dataset.key] = false; };
+  b.oncontextmenu = (e) => e.preventDefault();
+}
+$('menu').onclick = menu;
+$('sound').onclick = () => { muted = !muted; $('sound').textContent = muted ? 'muted' : 'sound'; $('sound').blur(); };
+
+document.title = `${DATA.title} · repo-to-game`;
+menu(); requestAnimationFrame(frame);
+</script>
+</body>
+</html>
