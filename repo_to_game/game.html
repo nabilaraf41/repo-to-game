@@ -21,6 +21,8 @@ button:disabled { opacity:.45; cursor:default; }
 .card h1, .card h2 { margin:0 0 6px; line-height:1.25; overflow-wrap:anywhere; } .card h2 { font-size:20px; white-space:pre-line; }
 .card p { margin:0 0 16px; color:var(--dim); }
 .card pre { background:var(--panel); border-radius:10px; padding:14px; overflow:auto; margin:12px 0; font-size:14px; }
+.button { display:block; margin-top:10px; padding:12px 16px; color:var(--gold); background:var(--panel); border:1px solid var(--line); border-radius:10px; text-decoration:none; }
+.button:hover, .button:focus-visible { border-color:var(--gold); outline:none; }
 .list { display:grid; gap:10px; margin-top:14px; } .list button { width:100%; overflow-wrap:anywhere; }
 .level { display:flex; justify-content:space-between; gap:12px; } .level span:last-child { color:var(--gold); white-space:nowrap; }
 .right { border-color:var(--green)!important; opacity:1!important; } .wrong { border-color:var(--red)!important; }
@@ -61,6 +63,7 @@ let G = null;                 // the level being played
 let paused = true;
 const keys = { left: false, right: false, jump: false, down: false };
 let jumpWanted = 0, dropWanted = 0;
+let fails = 0, failedLevel = -1;  // lost runs in a row on the same level
 
 // ---- small helpers ----
 function el(tag, text, props = {}) { const e = Object.assign(document.createElement(tag), props); if (text != null) e.textContent = text; return e; }
@@ -230,9 +233,12 @@ function ask(row) {
 }
 
 // ---- screens ----
-function rank() { const missed = 3 - G.hearts; return missed === 0 && G.got >= G.stars.length * 0.6 ? 'A' : missed <= 1 ? 'B' : 'C'; }
+function starLink() { return el('a', '\u2605 Like it? Star it on GitHub', { className: 'button', href: 'https://github.com/nabilaraf41/repo-to-game', target: '_blank', rel: 'noopener' }); }
+
+function rank() { const missed = 3 - G.hearts; return G.helped ? 'C' : missed === 0 && G.got >= G.stars.length * 0.6 ? 'A' : missed <= 1 ? 'B' : 'C'; }
 
 function won() {
+  fails = 0;
   const r = rank(); store.save(G.level.file, r); beep(660, 1320, 0.35, 'sine');
   const last = G.index === DATA.levels.length - 1;
   const list = el('div', null, { className: 'list' });
@@ -240,14 +246,16 @@ function won() {
   list.append(el('button', 'Play it again', { onclick: () => start(G.index) }));
   list.firstChild.dataset.go = '1';
   show(el('h1', `${G.level.file} cleared`), el('p', `Rank ${r}. ${G.got} of ${G.stars.length} stars, ${G.squashed} bugs squashed, ${G.mistakes} wrong answers, ${Math.round(G.time)} seconds.`),
-    el('p', r === 'A' ? 'You know this file now.' : 'For rank A: lose no hearts and keep 6 of every 10 stars.'), list);
+    el('p', r === 'A' ? 'You know this file now.' : 'For rank A: lose no hearts and keep 6 of every 10 stars.'), list, ...(last ? [starLink()] : []));
 }
 
 function lost(why) {
-  const list = el('div', null, { className: 'list' });
+  fails = failedLevel === G.index ? fails + 1 : 1; failedLevel = G.index;
+  const stuck = fails >= 5, list = el('div', null, { className: 'list' });
+  if (stuck) list.append(el('button', 'Continue from here with full hearts', { onclick: () => { G.hearts = 3; G.safe = 2; G.helped = true; hud(); hide(); } }));
   list.append(el('button', 'Try again  \u21b5', { onclick: () => start(G.index) }), el('button', 'Menu', { onclick: menu }));
-  list.firstChild.dataset.go = '1';
-  show(el('h1', 'Out of hearts'), el('p', why), list);
+  list.children[stuck ? 1 : 0].dataset.go = '1';
+  show(el('h1', stuck ? `${fails} tries. This one is hard!` : 'Out of hearts'), el('p', why), list, ...(stuck ? [starLink()] : []));
 }
 
 function menu() {
